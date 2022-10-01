@@ -98,7 +98,7 @@ To escape a template use the following syntax
 ## Calling custom functions
 To call a custom function use the following syntax
 ```
-{% call "function name" "arguments" {{ value_argument }} %}
+{ % call "function name" "arguments" {{ value_argument }} %}
 ```
 
 ## Math
@@ -142,7 +142,7 @@ or front truncation if false
 
 String truncation removes from the index down or up, for example
 ```
-{% call truncate "example" 2 true %}
+{ % call truncate "example" 2 true %}
 ```
 results in the string `examp`, while if set to false, produces the string `ample`
 
