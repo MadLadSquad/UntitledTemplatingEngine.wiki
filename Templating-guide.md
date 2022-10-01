@@ -92,7 +92,7 @@ To escape a template use the following syntax
 ```
 {% raw %}
     <your escaped code here>
-{% endraw %}
+{ % endraw %}
 ```
 
 ## Calling custom functions
