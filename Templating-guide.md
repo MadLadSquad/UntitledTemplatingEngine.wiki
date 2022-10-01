@@ -1,0 +1,138 @@
+In this guide we will explain how to write a template
+
+## Prerequisites
+You don't need anything other than a file with some content to template as we don't need specific file extensions
+
+## Simple text substitution
+To substitute text simply use
+```
+{{ variable_name }}
+```
+if a variable is an array or map you can access elements like this
+```
+{{ array[0] }}
+{{ map["key"] }}
+```
+
+## Literals and types
+We support the following types of literals
+1. Integer literals i.e. 1, 2, 3, -1
+1. Float literals i.e. 1.5, 0.3, -15.4
+1. Boolean literals i.e. true, false
+1. String literals i.e. "string1", "string2"(for characters use a string literal)
+
+## For loops
+To iterate an array, we use the following syntax
+```
+{% for it : arr %}
+    {{ it }}
+{% endfor %}
+```
+to iterate a map, we use this syntax
+```
+{% for key, value : map %}
+    {{ key }}
+    {{value}}
+{% endfor %}
+```
+you can also iterate predefined ranges like this
+```
+{% for i : 100 %}
+    {{ array[i] }}
+{% endfor %}
+```
+all arguments get printed as a new line and the instructions get replaced with whitespace by default. If you don't want the whitespace you can
+easily turn it off by using
+```
+{{% whitespace_replace false %}}
+```
+and enable it by setting the variable to `true`
+
+## Control flow
+We also have control flow statements
+
+You can use `break` to break out of a loop like this
+```
+{% for i : arr %}
+    {% break %}
+{% endfor %}
+```
+You can use continue to skip to the next iteration in the same way
+```
+{% for i : arr %}
+    {% continue %}
+{% endfor %}
+```
+
+--- 
+
+Finally you also have access to `goto` statements. First create a section in your file like this
+```
+{% section "section1" %}
+```
+and then use `goto` with the name of the section as an argument
+```
+{% goto "section1" %}
+```
+
+## If statements
+You can make an if statement in the following way
+```
+{% if value == "test" %}
+    {{ test_val }}
+{% elif value == "example" %}
+    {{ example_val }}
+{% else %}
+    {{ fallback_val }}
+{% endif %}
+```
+
+## Escaping templates
+To escape a template use the following syntax
+```
+{% raw %}
+    <your escaped code here>
+{% endraw %}
+```
+
+## Calling custom functions
+To call a custom function use the following syntax
+```
+{% call "function name" "arguments" {{ value_argument }} %}
+```
+
+## Math
+We also have some math operators you can use:
+1. `+` - Addition
+1. `-` - Subtraction
+1. `/` - Division
+1. `*` - Multiplication
+1. `^` - Power
+1. `%` - Mod
+1. `//` - Integer division(performs the same division but casts to int)
+1. `==` - Logical equal
+1. `||` - Logical OR
+1. `&&` - Logical AND
+1. `!` - Logical NOT
+1. `&` - Bitwise AND
+1. `|` - Bitwise OR
+1. `~` - Bitwise NOT
+1. `^|` - Bitwise XOR
+1. `>` - More than
+1. `<` - Less than
+1. `>=` - More or equal
+1. `<=` - Less or equal
+
+Additionally we also provide some math functions by default such as
+1. max
+1. sqrt
+1. abs
+
+## Utility functions
+### String functions
+Strings and string literals have the following functions
+1. toUpper - Converts the string to upper case
+1. toLower - Converts the string to lower case
+1. find - Finds a substring, returns the index of the first character if successful or -1 if not found, takes an optional index argument 
+to start from a different index
+1. replace - Finds and replaces an substring, takes an optional index argument to start from a different index, takes an optional number
