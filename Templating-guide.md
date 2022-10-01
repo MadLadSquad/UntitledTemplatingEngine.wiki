@@ -32,7 +32,7 @@ to iterate a map, we use this syntax
 ```
 {% for key, value : map %}
     {{ key }}
-    {{value}}
+    {{ value }}
 {% endfor %}
 ```
 you can also iterate predefined ranges like this
