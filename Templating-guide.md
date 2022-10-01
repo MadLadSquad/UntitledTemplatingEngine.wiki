@@ -142,7 +142,7 @@ or front truncation if false
 
 String truncation removes from the index down or up, for example
 ```
-{% "example".truncate 2 true %}
+{% call truncate "example" 2 true %}
 ```
 results in the string `examp`, while if set to false, produces the string `ample`
 
