@@ -131,8 +131,28 @@ Additionally we also provide some math functions by default such as
 ## Utility functions
 ### String functions
 Strings and string literals have the following functions
-1. toUpper - Converts the string to upper case
-1. toLower - Converts the string to lower case
-1. find - Finds a substring, returns the index of the first character if successful or -1 if not found, takes an optional index argument 
+1. `toUpper` - Converts the string to upper case
+1. `toLower` - Converts the string to lower case
+1. `find` - Finds a substring, returns the index of the first character if successful or -1 if not found, takes an optional index argument 
 to start from a different index
-1. replace - Finds and replaces an substring, takes an optional index argument to start from a different index, takes an optional number
+1. `replace` - Finds and replaces an substring, takes an optional index argument to start from a different index, takes an optional number
+argument to limit the number of replacements
+1. `truncate` - Truncates a string, takes 2 arguments, the number of characters to truncate by and a bool that if true is for back truncation,
+or front truncation if false
+
+String truncation removes from the index down or up, for example
+```
+{% "example".truncate 2 true %}
+```
+results in the string `examp`, while if set to false, produces the string `ample`
+
+### Arrays
+Since strings inherit from arrays these members are also available for strings
+1. `front` - returns the first element
+1. `back` - returns the last element
+1. `size` - returns the size of the array, for strings returns the length and can be supplied with an additional argument of `true` for UTF-8
+1. `find` - Finds a value and returns its index, or -1 if not found
+1. `swap` - Swaps values between 2 indexes
+
+### Other
+You can use the `random` function to get a random integer
