@@ -124,9 +124,37 @@ We also have some math operators you can use:
 1. `<=` - Less or equal
 
 Additionally we also provide some math functions by default such as
-1. max
-1. sqrt
-1. abs
+1. `min`
+1. `max`
+1. `sqrt`
+1. `abs`
+1. `sin`
+1. `cos`
+1. `tan`
+1. `acos`
+1. `asin`
+1. `atan`
+1. `cosh`
+1. `sinh`
+1. `tanh`
+1. `acosh`
+1. `asinh`
+1. `atanh`
+1. `exp`
+1. `frexp`
+1. `ldexp`
+1. `log`
+1. `log10`
+1. `exp2`
+1. `ilogb`
+1. `logb`
+1. `scalbn`
+1. `hypot`
+1. `ceil`
+1. `floor`
+1. `fmod`
+1. `round`
+1. `trunc`
 
 ## Utility functions
 ### String functions
@@ -146,13 +174,17 @@ String truncation removes from the index down or up, for example
 ```
 results in the string `examp`, while if set to false, produces the string `ample`
 
+Please do note that many of these functions will directly print the new string, to make it change the passed string, you can pass true as 
+the last parameter, to make the function get the string as a reference. This will not print the new string
+
+For functions such as `find` and replace `rfind` and `rreplace` exist that do the same operation but iterate the string in reverse
+
 ### Arrays
 Since strings inherit from arrays these members are also available for strings
 1. `front` - returns the first element
 1. `back` - returns the last element
 1. `size` - returns the size of the array, for strings returns the length and can be supplied with an additional argument of `true` for UTF-8
 1. `find` - Finds a value and returns its index, or -1 if not found
-1. `swap` - Swaps values between 2 indexes
 
 ### Other
 You can use the `random` function to get a random integer
