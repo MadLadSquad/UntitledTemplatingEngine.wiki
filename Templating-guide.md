@@ -1,190 +1,168 @@
-In this guide we will explain how to write a template
+The UntitledTemplateEngine aims to provide text templates with superpowers. The templating engine uses syntax that is similar to [Liquid](https://shopify.github.io/liquid/) or [Mustache](https://mustache.github.io/), but while looking alike, they are totally different. That's because this template engine uses a lisp like language for templates, that allows for plugging of C and C++ functions directly into the parser.
 
-## Prerequisites
-You don't need anything other than a file with some content to template as we don't need specific file extensions
+In simple terms, this means that you can create custom logic with the power and performance of C and C++(+ other languages, since creating language bindings for the engine is extremely easy using the C API)
 
-## Simple text substitution
-To substitute text simply use
-```
-{{ variable_name }}
-```
-if a variable is an array or map you can access elements like this
-```
-{{ array[0] }}
-{{ map["key"] }}
-```
+By default, however, the engine provides the most minimal that allows for basic logic, mainly because of bloat and security considerations. Additionally, you can use the APIs to remove even the minimal logic to create logicless templates, or you can use the [UntitledTemplateEngineUtils]() library that contains C functions for common string, int, float, math, and other use cases.
 
-## Literals and types
-We support the following types of literals
-1. Integer literals i.e. 1, 2, 3, -1
-1. Float literals i.e. 1.5, 0.3, -15.4
-1. Boolean literals i.e. true, false
-1. String literals i.e. "string1", "string2"(for characters use a string literal)
+# Syntax
+## Simple string substitution
+First, let's start with substituting strings, the following code substitutes variables into a string:
+```
+The {{ at descriptors 0 }} {{ colour }} fox {{ at action "jump" }} over the {{ at descriptors 1 }} dog
+```
+In this example, we have provided the engine with the following variables:
+1. `descriptors` - Array
+1. `colour` - String
+1. `action` - Map of type `String` `String`
 
-## For loops
-To iterate an array, we use the following syntax
-```
-{% for it : arr %}
-    {{ it }}
-{% endfor %}
-```
-to iterate a map, we use this syntax
-```
-{% for key, value : map %}
-    {{ key }}
-    {{ value }}
-{% endfor %}
-```
-you can also iterate predefined ranges like this
-```
-{% for i : 100 %}
-    {{ array[i] }}
-{% endfor %}
-```
-all arguments get printed as a new line and the instructions get replaced with whitespace by default. If you don't want the whitespace you can
-easily turn it off by using
-```
-{{% whitespace_replace false %}}
-```
-and enable it by setting the variable to `true`
+Since the language is lisp-like, variables are also functions and if they're called they just return their value, so the code `{{ colour }}` simply returns the value of the `colour` variable provided to the parser.
 
-## Control flow
-We also have control flow statements
+Additionally, for Arrays, Strings and Maps, we provide the `at` function that can index into the given type. Here's the signature of the `at` function in C++ style:
+```cpp
+// For arrays
+template<typename T>
+T at(T* array, size_t index);
 
-You can use `break` to break out of a loop like this
-```
-{% for i : arr %}
-    {% break %}
-{% endfor %}
-```
-You can use continue to skip to the next iteration in the same way
-```
-{% for i : arr %}
-    {% continue %}
-{% endfor %}
+// For maps
+template<typename Key, typename Val>
+Val at(Map<Key, Val> map, Val key);
 ```
 
---- 
+## Iterating arrays, maps, and ranges
+### Array
+To iterate an array, simply call the `for` function like this to create a `foreach` loop:
+```
+{{ for it arr {{ func 
+    This is {{ it }}
+}} }}
+```
+The first argument is the iterator, the second is the array that's going to be iterated trough and the third argument is a call to the `func` function, that acts like the body of the for loop.
 
-Finally you also have access to `goto` statements. First create a section in your file like this
-```
-{% section "section1" %}
-```
-and then use `goto` with the name of the section as an argument
-```
-{% goto "section1" %}
-```
+The `func` function simply defines a templated text block, where the arguments are simply a variable arguments list. This function will be called and substituted for every element of the array.
 
-## If statements
-You can make an if statement in the following way
-```
-{% if value == "test" %}
-    {{ test_val }}
-{% elif value == "example" %}
-    {{ example_val }}
-{% else %}
-    {{ fallback_val }}
-{% endif %}
-```
+---
 
-## Escaping templates
-To escape a template use the following syntax
+To iterate an array using and index, simply use the double iterator for loop like this:
 ```
-{% raw %}
-    <your escaped code here>
-{ % endraw %}
+{{ for key val arr {{ func
+    Key: {{ key }}
+    Value: {{ val }}
+}} }}
 ```
 
-## Calling custom functions
-To call a custom function use the following syntax
+### Range
+To iterate a range, simply use the ranged for loop:
 ```
-{ % call "function name" "arguments" {{ value_argument }} %}
+{{ for i 0 100 {{ func
+    {{ i }}
+}} }}
 ```
 
-## Math
-We also have some math operators you can use:
-1. `+` - Addition
-1. `-` - Subtraction
-1. `/` - Division
-1. `*` - Multiplication
-1. `^` - Power
-1. `%` - Mod
-1. `//` - Integer division(performs the same division but casts to int)
-1. `==` - Logical equal
-1. `||` - Logical OR
-1. `&&` - Logical AND
-1. `!` - Logical NOT
-1. `&` - Bitwise AND
-1. `|` - Bitwise OR
-1. `~` - Bitwise NOT
-1. `^|` - Bitwise XOR
-1. `>` - More than
-1. `<` - Less than
-1. `>=` - More or equal
-1. `<=` - Less or equal
-
-Additionally we also provide some math functions by default such as
-1. `min`
-1. `max`
-1. `sqrt`
-1. `abs`
-1. `sin`
-1. `cos`
-1. `tan`
-1. `acos`
-1. `asin`
-1. `atan`
-1. `cosh`
-1. `sinh`
-1. `tanh`
-1. `acosh`
-1. `asinh`
-1. `atanh`
-1. `exp`
-1. `frexp`
-1. `ldexp`
-1. `log`
-1. `log10`
-1. `exp2`
-1. `ilogb`
-1. `logb`
-1. `scalbn`
-1. `hypot`
-1. `ceil`
-1. `floor`
-1. `fmod`
-1. `round`
-1. `trunc`
-
-## Utility functions
-### String functions
-Strings and string literals have the following functions
-1. `toUpper` - Converts the string to upper case
-1. `toLower` - Converts the string to lower case
-1. `find` - Finds a substring, returns the index of the first character if successful or -1 if not found, takes an optional index argument 
-to start from a different index
-1. `replace` - Finds and replaces an substring, takes an optional index argument to start from a different index, takes an optional number
-argument to limit the number of replacements
-1. `truncate` - Truncates a string, takes 2 arguments, the number of characters to truncate by and a bool that if true is for back truncation,
-or front truncation if false
-
-String truncation removes from the index down or up, for example
+### Map
+To iterate a map, use the double iterator for loop:
 ```
-{ % call truncate "example" 2 true %}
+{{ for key val action {{ func
+    Key: {{ key }}
+    Value: {{ val }}
+}} }}
 ```
-results in the string `examp`, while if set to false, produces the string `ample`
 
-Please do note that many of these functions will directly print the new string, to make it change the passed string, you can pass true as 
-the last parameter, to make the function get the string as a reference. This will not print the new string
+## Conditionals
+There are 3 types of conditionals, `if`, `switch` and `cond`
 
-For functions such as `find` and replace `rfind` and `rreplace` exist that do the same operation but iterate the string in reverse
+### If
+If statements here don't have `else if` statements, so they should be used for binary checks. Here is an example of an if statement:
+```
+{{ if {{ == {{ value }} "test" }}
+    {{ func
+        {{ test_val}}
+    }}
+    {{ func
+        {{ not_test_val }}
+    }}
+}}
+```
+Let's translate this to C++ for better readability
+```cpp
+if (value == "test")
+    test_val();
+else
+    not_test_val();
+```
 
-### Arrays
-Since strings inherit from arrays these members are also available for strings
-1. `front` - returns the first element
-1. `back` - returns the last element
-1. `size` - returns the size of the array, for strings returns the length and can be supplied with an additional argument of `true` for UTF-8
-1. `find` - Finds a value and returns its index, or -1 if not found
+### Switch
+A switch statement is more suitable if checking for multiple values of a given variable, it looks like this:
+```
+{{ switch {{ value }}
+    "test" {{ func
+        {{ test_val}}
+    }}
+    "example" {{ func
+        {{ example_val }}
+    }}
+    default {{ func
+        {{ fallback_val }}
+    }}
+}}
+```
+Here, after the first argument, we have a variable arguments list, where every argument should be a pair of value and function. In an edge case where 2 values don't have a function between them, the first variable is considered to reference an empty function and therefore nothing will be executed.
 
-### Other
-You can use the `random` function to get a random integer
+The `default` key is a reserved keyword when used in a switch statement!
+
+In C, the same code looks like this:
+```c
+switch (value)
+{
+    case "test":
+        test_val();
+        break;
+    case "test":
+        example_val();
+        break;
+    default:
+        fallback_val();
+        break;
+}
+```
+
+### Cond
+`Cond` statements allow representing an if chain, similarly to what's possible in C/C++ and related languages. Here's an example:
+```
+{{ cond
+    {{ == {{ value }} "test" }} {{ func
+        {{ test_val }}
+    }}
+    {{ == {{ value }} "example" }} {{ func
+        {{ example_val }}
+    }}
+    default {{ func
+        {{ fallback_val }}
+    }}
+}}
+```
+This syntax is similar to the switch syntax, but here values are the result of boolean expressions. This code translates to the following C++ code:
+```cpp
+if (value == "test")
+    test_val();
+else if (value == "example")
+    example_val();
+else
+    fallback_val();
+```
+The `default` keyword is reserved to mark the fallback statement(`else` in C).
+
+In an edge case where there are 2 boolean expressions with no function between them, the first boolean expression will be marked as referencing an empty function and therefore nothing will be executed.
+
+## Formatting
+### Escaping templates
+If you want a portion of the string to contain templates, but you don't want them to execute(i.e. a document showcasing templating examples), you can simply put your text between the `{{ raw }}` and `{{ endraw }}` functions like this:
+```
+{{ raw }}
+    This is how you iterate an array in the UntitledTemplateEngine
+    {{ for a arr
+        {{ func
+            {{ a }}
+        }}
+    }}
+{{ endraw }}
+```
