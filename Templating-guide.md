@@ -67,7 +67,24 @@ To iterate a map, use the double iterator for loop:
 ```
 
 ## Conditionals
-There are 3 types of conditionals, `if`, `switch` and `cond`
+There are 3 types of conditionals, `if`, `switch` and `cond`.
+
+### Built-in boolean functions
+Before we begin with conditionals, we first need ways to do boolean calculations. Fortunately, the `==`, `!=`, `!`, `&&` and `||` functions are built-in, so you don't have to worry about creating a custom implementation for them
+
+All the functions, except `!` accept a variable list of arguments for easily comparing between multiple values on 1 condition. This allows for the following syntax:
+```
+{{ || 0 0 0 0 0 0 0 0 0 1 }}
+```
+or
+```
+{{ == {{ a }} {{ b }} {{ c }} text }}
+```
+
+The only exception is `!`, because that operator is only unary, since it flips the boolean value.
+
+### Boolean literals
+Additionally, we provide also provide the standard `true` and `false` values as functions, if you don't want to use `1` and `0`. Simply call the functions normally like this: `{{ true }} {{ false }}`
 
 ### If
 If statements here don't have `else if` statements, so they should be used for binary checks. Here is an example of an if statement:
@@ -92,7 +109,7 @@ else
 ### Switch
 A switch statement is more suitable if checking for multiple values of a given variable, it looks like this:
 ```
-{{ switch value
+{{ switch {{ value }}
     "test" {{ func
         {{ test_val}}
     }}
