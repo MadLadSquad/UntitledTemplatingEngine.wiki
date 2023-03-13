@@ -13,20 +13,19 @@ The {{ at descriptors 0 }} {{ colour }} fox {{ at action "jump" }} over the {{ a
 In this example, we have provided the engine with the following variables:
 1. `descriptors` - Array
 1. `colour` - String
-1. `action` - Map of type `String` `String`
+1. `action` - Map
 
 Since the language is lisp-like, variables are also functions and if they're called they just return their value, so the code `{{ colour }}` simply returns the value of the `colour` variable provided to the parser.
 
 Additionally, for Arrays, Strings and Maps, we provide the `at` function that can index into the given type. Here's the signature of the `at` function in C++ style:
 ```cpp
 // For arrays
-template<typename T>
-T at(T* array, size_t index);
+string at(Array<string> array, string index);
 
 // For maps
-template<typename Key, typename Val>
-Val at(Map<Key, Val> map, Val key);
+string at(Map<string, string> map, string key);
 ```
+You might have noticed that all types here use string. That's because there's only 1 variable type supported, that being `string`. While it may be convenient to use a strong typing system, it would make the parser way more complicated and rigid for a minimal library like this. Additionally, it wouldn't be of great benefit, since most I/O operations are done to text files.
 
 ## Iterating arrays, maps, and ranges
 ### Array
@@ -42,7 +41,7 @@ The `func` function simply defines a templated text block, where the arguments a
 
 ---
 
-To iterate an array using and index, simply use the double iterator for loop like this:
+To iterate an array using an index, simply use the double iterator for loop like this:
 ```
 {{ for key val arr {{ func
     Key: {{ key }}
@@ -93,7 +92,7 @@ else
 ### Switch
 A switch statement is more suitable if checking for multiple values of a given variable, it looks like this:
 ```
-{{ switch {{ value }}
+{{ switch value
     "test" {{ func
         {{ test_val}}
     }}
@@ -105,7 +104,9 @@ A switch statement is more suitable if checking for multiple values of a given v
     }}
 }}
 ```
-Here, after the first argument, we have a variable arguments list, where every argument should be a pair of value and function. In an edge case where 2 values don't have a function between them, the first variable is considered to reference an empty function and therefore nothing will be executed.
+The first argument should always be a primitive variable, otherwise the function will terminate with an error.
+
+After the first argument, we have a variable arguments list, where every argument should be a pair of value and function. In an edge case where 2 values don't have a function between them, the first variable is considered to reference an empty function and therefore nothing will be executed.
 
 The `default` key is a reserved keyword when used in a switch statement!
 
@@ -165,4 +166,12 @@ If you want a portion of the string to contain templates, but you don't want the
         }}
     }}
 {{ endraw }}
+```
+
+### Comments
+If you want to add comments to your logic, simply use the `comment` function like this:
+```
+{{ comment This is a comment and will be automatically removed
+    It can be multiline as well!
+}}
 ```
