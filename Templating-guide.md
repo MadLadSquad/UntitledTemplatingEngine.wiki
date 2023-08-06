@@ -1,194 +1,146 @@
-The UntitledTemplateEngine aims to provide text templates with superpowers. The templating engine uses syntax that is similar to [Liquid](https://shopify.github.io/liquid/) or [Mustache](https://mustache.github.io/), but while looking alike, they are totally different. That's because this template engine uses a lisp like language for templates, that allows for plugging of C and C++ functions directly into the parser.
+The engine uses syntax that is similar to [Liquid](https://shopify.github.io/liquid/) or [Mustache](https://mustache.github.io/), but while looking alike, they are totally different. That's because this template engine uses a lisp-like language for templates. This allows the parser to accept adding custom C and C++ functions.
 
-In simple terms, this means that you can create custom logic with the power and performance of C and C++(+ other languages, since creating language bindings for the engine is extremely easy using the C API)
+By default, we ship with a standard library containing basic functionality that most projects will use close to 100% of the time.
 
-By default, however, the engine provides the most minimal that allows for basic logic, mainly because of bloat and security considerations. Additionally, you can use the APIs to remove even the minimal logic to create logicless templates, or you can use the [UntitledTemplateEngineUtils]() library that contains C functions for common string, int, float, math, and other use cases.
+## Type system
+Before we begin with the actual guide, we need to explain the type system of the templating engine. Our custom language is weakly-typed and uses strings to represent all values.
 
-# Syntax
-## Simple string substitution
-First, let's start with substituting strings, the following code substitutes variables into a string:
+We also support 4 type hints:
+1. Normal - A regular string
+1. Function - The string contains code that can be passed to the parser. Commonly, this is used for function bodies of functions like `for` and `if`
+1. Array - The string needs to be treated as an array
+1. Map - The string needs to be treated as a map
+
+## Functions and variables
+The syntax for calling a function is the following:
+```liquid
+{{ my-function arg1 arg2 arg3 ... argn }}
 ```
-The {{ at descriptors 0 }} {{ colour }} fox {{ at action "jump" }} over the {{ at descriptors 1 }} dog
+Variables are also functions, which means that to get the value of a variable, you simply need to call it like a function:
+```liquid
+{{ my-variable }}
 ```
-In this example, we have provided the engine with the following variables:
-1. `descriptors` - Array
-1. `colour` - String
-1. `action` - Map
 
-Since the language is lisp-like, variables are also functions and if they're called they just return their value, so the code `{{ colour }}` simply returns the value of the `colour` variable provided to the parser.
-
-Additionally, for Arrays, Strings and Maps, we provide the `at` function that can index into the given type. Here's the signature of the `at` function in C++ style:
-```cpp
-// For arrays
-string at(Array<string> array, string index);
-
-// For maps
-string at(Map<string, string> map, string key);
+## Arrays and maps
+### Accessing using the `at` function
+You can access an array at an index using the following call:
+```liquid
+{{ at {{ my-array }} 0 }}
 ```
-You might have noticed that all types here use string. That's because there's only 1 variable type supported, that being `string`. While it may be convenient to use a strong typing system, it would make the parser way more complicated and rigid for a minimal library like this. Additionally, it wouldn't be of great benefit, since most I/O operations are done to text files.
-
-## Iterating arrays, maps, and ranges
-### Array
-To iterate an array, simply call the `for` function like this to create a `foreach` loop:
+A map can be accessed by replacing the numeric index with a string:
+```liquid
+{{ at {{ my-map }} my-key }}
 ```
-{{ for it arr {{ func 
-    This is {{ it }}
+
+### Iterating using the `for` function
+You can iterate an array like this:
+```liquid
+{{ for it {{ my-array }} {{ func This is {{ it }} 
 }} }}
 ```
-The first argument is the iterator, the second is the array that's going to be iterated trough and the third argument is a call to the `func` function, that acts like the body of the for loop.
-
-The `func` function simply defines a templated text block, where the arguments are simply a variable arguments list. This function will be called and substituted for every element of the array.
+Its arguments are like this:
+1. Name of the iterator variable
+1. The array data. If not forwarded by a variable function call, it will iterate the string
+1. A function representing the body of the function - Inside the body you can reference the iterator variables
 
 ---
 
-To iterate an array using an index, simply use the double iterator for loop like this:
-```
-{{ for key val arr {{ func
-    Key: {{ key }}
-    Value: {{ val }}
+You can iterate a map like this:
+```liquid
+{{ for key val {{ my-map }} {{ func Key: {{ key }}
+Value: {{ val }}
 }} }}
 ```
+Its arguments are like this:
+1. Name for the key iterator variable
+1. Name for the value iterator variable
+1. The array data. If not forwarded by a variable function call, the parser will return an error
+1. A function representing the body of the function - Inside the body you can reference the iterator variables
 
-### Range
-To iterate a range, simply use the ranged for loop:
-```
-{{ for i 0 100 {{ func
-    {{ i }}
-}} }}
-```
-
-### Map
-To iterate a map, use the double iterator for loop:
-```
-{{ for key val action {{ func
-    Key: {{ key }}
-    Value: {{ val }}
-}} }}
+### The `list` function
+The `list` function takes a variadic list of arguments and converts it into an array variable that can be forwarded to any functions that require an array argument. It is used like this:
+```liquid
+{{ list A B C D E F }}
 ```
 
-## Conditionals
-There are 3 types of conditionals, `if`, `switch` and `cond`.
-
-### Built-in boolean functions
-Before we begin with conditionals, we first need ways to do boolean calculations. Fortunately, the `==`, `!=`, `!`, `&&` and `||` functions are built-in, so you don't have to worry about creating a custom implementation for them
-
-All the functions, except `!` accept a variable list of arguments for easily comparing between multiple values on 1 condition. This allows for the following syntax:
-```
-{{ || 0 0 0 0 0 0 0 0 0 1 }}
-```
-or
-```
-{{ == {{ a }} {{ b }} {{ c }} text }}
-```
-
-The only exception is `!`, because that operator is only unary, since it flips the boolean value.
-
-### Boolean literals
-Additionally, we provide also provide the standard `true` and `false` values as functions, if you don't want to use `1` and `0`. Simply call the functions normally like this: `{{ true }} {{ false }}`
-
-### If
-If statements here don't have `else if` statements, so they should be used for binary checks. Here is an example of an if statement:
-```
-{{ if {{ == {{ value }} "test" }}
+## The `raw` function
+The `raw` function constructs a raw string, which is not parsed. It is used like this:
+```liquid
+{{ raw {{ for a {{ arr }}
     {{ func
-        {{ test_val}}
+        {{ a }}
     }}
+}} }}
+```
+This will return the following string:
+```
+{{ for a {{ arr }}
     {{ func
-        {{ not_test_val }}
+        {{ a }}
     }}
 }}
 ```
-Let's translate this to C++ for better readability
-```cpp
-if (value == "test")
-    test_val();
-else
-    not_test_val();
+
+## The `comment` function
+You can use the `comment` function to write comments in the file template without being saved to the final template. It is used like this:
+```liquid
+{{ comment This is a comment and will only be here in the template }}
 ```
 
-### Switch
-A switch statement is more suitable if checking for multiple values of a given variable, it looks like this:
+## The `func` function
+The `func` function returns an unformatted raw string from its arguments and marks it with the function hint. This allows other functions to use it as a callback function by passing its string data to a parser instance. It is used like this:
+```liquid
+{{ my-func {{ func This raw string will be passed to "my-func". Call number: {{ my-func-call-num }} }} }}
 ```
-{{ switch {{ value }}
-    "test" {{ func
-        {{ test_val}}
-    }}
-    "example" {{ func
-        {{ example_val }}
-    }}
-    default {{ func
-        {{ fallback_val }}
-    }}
+As you can see, we call `{{ my-func-call-num }}`. As functions can add additional variables and functions to the parser, functions that accept functions can utilise this to enable the function callback to have access to certain values.
+
+## Boolean operators
+The following functions implement boolean iterator constructs:
+1. `==` - Checks if all values of the variadic arguments list of the function are equal
+1. `!=` - Checks if all values of the variadic arguments list of the function are not equal
+1. `&&` - Returns the value of a boolean AND operation done on all arguments, part of the variadic arguments list of the function
+1. `||` - Returns the value of a boolean OR operation done on all arguments, part of the variadic arguments list of the function
+1. `!` - Given a single argument with a boolean value, returns its boolean NOT value
+
+## Branches
+### The `if` function
+The `if` functions is different by most `if` statements in modern programming languages. It's more like the [ternary operator](https://en.wikipedia.org/wiki/Ternary_conditional_operator), without the possibility of assigning a variable to the result. It looks like this:
+```liquid
+{{ if {{ == {{ value }} test }}
+    {{ func {{ test_val }} }}
+    {{ func {{ not_test_val }} }}
 }}
 ```
-The first argument should always be a primitive variable, otherwise the function will terminate with an error.
+The arguments are like this:
+1. A boolean expression
+1. A function that will be called if the previous argument is set to true
+1. A function that will be called if the previous argument is set to false
 
-After the first argument, we have a variable arguments list, where every argument should be a pair of value and function. In an edge case where 2 values don't have a function between them, the first variable is considered to reference an empty function and therefore nothing will be executed.
-
-The `default` key is a reserved keyword when used in a switch statement!
-
-In C, the same code looks like this:
-```c
-switch (value)
-{
-    case "test":
-        test_val();
-        break;
-    case "test":
-        example_val();
-        break;
-    default:
-        fallback_val();
-        break;
-}
+### The `switch` function
+Additionally, the `switch` function can be used as a switch statement in high level languages like JavaScript. The syntax looks like this:
+```liquid
+{{ switch {{ value }} 
+    test {{ func {{ test_val}} }}
+    example {{ func {{ example_val }} }}
+    {{ func {{ fallback_val }} }}
+}}
 ```
+The arguments are like this:
+1. Value to match
+1. A variadic arguments list. Arguments should be ordered so that each argument with an odd index(starting from 1) corresponds to a value, and each with an even corresponds to a function. The only exception is the last argument, which may be a function.
+1. The last argument is the fallback function.
 
-### Cond
-`Cond` statements allow representing an if chain, similarly to what's possible in C/C++ and related languages. Here's an example:
-```
+Note 1: If the switch function is called with such arguments, that the last argument is a function that is also used to match a value, the fallback function is set to the default fallback function, which returns an empty string
+
+### The `cond` function
+Finally, the `cond` function can be used as a replacement of the `if` statement in modern programming languages. It looks like this:
+```liquid
 {{ cond
-    {{ == {{ value }} "test" }} {{ func
-        {{ test_val }}
-    }}
-    {{ == {{ value }} "example" }} {{ func
-        {{ example_val }}
-    }}
-    default {{ func
-        {{ fallback_val }}
-    }}
+    {{ == {{ value }} test }}{{ func {{ test_val }} }}
+    {{ == {{ value }} example }}{{ func {{ example_val }} }}
+    {{ func {{ fallback_val }} }}
 }}
 ```
-This syntax is similar to the switch syntax, but here values are the result of boolean expressions. This code translates to the following C++ code:
-```cpp
-if (value == "test")
-    test_val();
-else if (value == "example")
-    example_val();
-else
-    fallback_val();
-```
-The `default` keyword is reserved to mark the fallback statement(`else` in C).
+The function takes a variadic list of arguments, where each odd index(counting from 1) corresponds to a boolean expression and each even index corresponds to a function. The only exception to this is the final argument, which should always be a function. It will be called if all other conditions fail.
 
-In an edge case where there are 2 boolean expressions with no function between them, the first boolean expression will be marked as referencing an empty function and therefore nothing will be executed.
-
-## Formatting
-### Escaping templates
-If you want a portion of the string to contain templates, but you don't want them to execute(i.e. a document showcasing templating examples), you can simply put your text between the `{{ raw }}` and `{{ endraw }}` functions like this:
-```
-{{ raw }}
-    This is how you iterate an array in the UntitledTemplateEngine
-    {{ for a arr
-        {{ func
-            {{ a }}
-        }}
-    }}
-{{ endraw }}
-```
-
-### Comments
-If you want to add comments to your logic, simply use the `comment` function like this:
-```
-{{ comment This is a comment and will be automatically removed
-    It can be multiline as well!
-}}
-```
+Note: if the fallback function is not set, the default fallback function will be called. It returns an empty string.
