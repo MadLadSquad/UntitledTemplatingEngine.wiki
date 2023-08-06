@@ -3,4 +3,4 @@
    - Installation guide
    - [Templating guide](https://github.com/MadLadSquad/UntitledTextGenerator/wiki/Templating-guide)
    - [Working with the library API](https://github.com/MadLadSquad/UntitledTextGenerator/wiki/Working-with-the-API)
-   - Creating custom functions
+   - [Creating custom functions](https://github.com/MadLadSquad/UntitledTextGenerator/wiki/Creating-custom-functions)
