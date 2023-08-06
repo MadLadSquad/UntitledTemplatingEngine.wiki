@@ -58,10 +58,19 @@ Its arguments are like this:
 1. A function representing the body of the function - Inside the body you can reference the iterator variables
 
 ### The `list` function
-The `list` function takes a variadic list of arguments and converts it into an array variable that can be forwarded to any functions that require an array argument. It is used like this:
+The `list` function takes a variadic list of arguments and converts it into an array variable that can be forwarded to any function that requires an array argument. It is used like this:
 ```liquid
 {{ list A B C D E F }}
 ```
+
+### The `dict` function
+The `dict` function takes a variadic list of arguments and converts it into a map variable that can be forwarded to any function that requires a map argument. It is used like this:
+```liquid
+{{ dict A B C D E F }}
+```
+Each odd element(counting from 1) of the variadic arguments list is used as the key, while each odd element is used as the value. 
+
+Note: If the function call has an odd number of arguments i.e. the last argument is a new key, not a new value, the key will be created with an empty value.
 
 ## The `raw` function
 The `raw` function constructs a raw string, which is not parsed. It is used like this:
