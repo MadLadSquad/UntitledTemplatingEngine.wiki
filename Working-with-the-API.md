@@ -43,8 +43,9 @@ enum ParseResultStatus
 {
     UTTE_PARSE_STATUS_SUCCESS = 0,
     UTTE_PARSE_STATUS_OUT_OF_BOUNDS = 1,
-    UTTE_PARSE_STATUS_INVALID_FUNCTION = 2,
-    UTTE_PARSE_STATUS_EXPECTED_TERMINATION = 3,
+    UTTE_PARSE_STATUS_EXPECTED_TERMINATION = 2,
+    UTTE_PARSE_STATUS_INVALID_VALUE = 3,
+    UTTE_PARSE_STATUS_INVALID_TYPE = 4,
 };
 ```
 It can be used to do error checking.
@@ -61,13 +62,18 @@ struct Variable
 {
     std::string value;
     VariableTypeHint type = UTTE_VARIABLE_TYPE_HINT_NORMAL;
+    ParseResultStatus status = UTTE_PARSE_STATUS_SUCCESS;
+
     bool _internalBoolComment = false;
 };
 ```
 Its members are the following:
 1. `value` - The value of the variable
 1. `VariableTypeHint` - A hint to the type of the variable
+1. `status` - The status of a variable when returning from a function. Used to tell the parser to shut down on error
 1. `_internalBoolComment` - Whether to treat the variable like a comment. Do not use
+
+Tip: when returning an error from a function, use the `UTTE_ERROR(x)` macro. It only takes a single argument, which is the `ParseResultStatus` enum.
 
 The `VariableTypeHint` enum looks like this:
 ```cpp
@@ -115,6 +121,16 @@ They both return void and their first argument is the name of the function or va
 
 ## Creating arrays and maps
 To push array and map variables to the generator, use the `makeArray` and `makeMap` static member functions of the `Generator` class. They take a `const std::vector<std::string>&` and `const std::map<std::string, std::string>&` respectively and both return a `Variable` struct that can be used directly with `pushVariable`
+
+## Returning arrays and maps from custom functions
+When in a custom function, it may be convenient to return an array or map. This, however, requires you to store the given map or array beyond the lifetime of the given function. Instead of making you create your own custom registry to store these variables, the parser can create and store them for you automatically.
+
+The `UTTE::Generator::requestArrayWithGC` and `UTTE::Generator::requestMapWithGC` functions return a reference to an array and map, respectively. The underlying variables have the same lifetime as the generator.
+
+## Getting the internal functions registry
+Some special functions may need more control over what functions are part of the registry. For systems that want tighter security, this may even mean removing components of the standard library. To get full access to the functions registry call `UTTE::Generator::getFunctionsRegistry`.
+
+It returns a reference to an array of `UTTE::Function`.
 
 # C API
 The C API has a lot of overlap with the C++ one, therefore, make sure to read through the entire C++ API part of the page, before continuing to read about the C API. This guide will only cover parts of the API that are different from the C++ one.
