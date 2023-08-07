@@ -3,4 +3,4 @@
    - [Installation guide](https://github.com/MadLadSquad/UntitledTemplatingEngine/wiki/Installation-guide)
    - [Templating guide](https://github.com/MadLadSquad/UntitledTemplatingEngine/wiki/Templating-guide)
    - [Working with the library API](https://github.com/MadLadSquad/UntitledTemplatingEngine/wiki/Working-with-the-API)
-   - [Creating custom functions](https://github.com/MadLadSquad/UntitledTemplatingEngine/wiki/Creating-custom-functions)
+   - [Tips for custom functions](https://github.com/MadLadSquad/UntitledTemplatingEngine/wiki/Creating-custom-functions)
