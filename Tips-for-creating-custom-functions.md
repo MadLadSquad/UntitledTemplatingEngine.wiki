@@ -25,4 +25,4 @@ Additionally, a C version exists that takes a `const char*`, named `UTTE_CoreFun
 ## Getting an array or map from a variable
 The `UTTE::CoreFuncs::getArray` and `UTTE::CoreFuncs::getMap` functions return a pointer to an array or map from a reference to a `Variable`. They return `nullptr` if the type does not match or the underlying value is a `nullptr`.
 
-Additionally, C versions with the same name exist.
+Additionally, C versions with the same name exist. However, their memory has to manually be freed using `UTTE_CoreFuncs_freeArray` for arrays or `UTTE_CoreFuncs_freeMap` for maps.
