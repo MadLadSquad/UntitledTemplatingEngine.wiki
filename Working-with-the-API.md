@@ -117,4 +117,90 @@ They both return void and their first argument is the name of the function or va
 To push array and map variables to the generator, use the `makeArray` and `makeMap` static member functions of the `Generator` class. They take a `const std::vector<std::string>&` and `const std::map<std::string, std::string>&` respectively and both return a `Variable` struct that can be used directly with `pushVariable`
 
 # C API
-Coming soon!
+The C API has a lot of overlap with the C++ one, therefore, make sure to read through the entire C++ API part of the page, before continuing to read about the C API. This guide will only cover parts of the API that are different from the C++ one.
+
+Most functions that are part of the C API are the same as the one in the C++ API, except that the `::` operator is replaced by a `_`, making the C++ function `UTTE::Generator::loadFromFile` into the C function `UTTE_CGenerator_loadFromFile`.
+
+## Creating the generator
+In the C API, the generator is created by calling the `UTTE_CGenerator_Allocate` function. It returns a pointer of type `UTTE_CGenerator`. Since C generators are allocated on the heap, this handle needs to be freed using the `UTTE_CGeneratorFree` function.
+
+All functions that are related to the generator take a `UTTE_CGenerator*` as their first argument.
+
+## The `UTTE_CParseResult` struct
+The C alternative to the `UTTE::ParseResult` struct is `UTTE_CParseReult`. It is returned by `UTTE_Generator_parse` and looks like this:
+```cpp
+struct UTTE_CParseResult
+{
+    UTTE_ParseResultStatus status;
+    const char* result;
+};
+```
+The only significant difference is the replacement of `utte_string` with `const char*` for the `result` member
+
+## Pushing variables and functions
+### Variables
+To push a variable, call `UTTE_CGenerator_pushVariable`. It takes a pointer to the generator, as well as a pointer to a `UTTE_CVariable` struct and a name as a `const char*`.
+
+The `UTTE_CVariable` struct is the alternative of the C++ `UTTE::Variable` struct, and looks like this:
+```cpp
+struct UTTE_CVariable
+{
+    const char* value;
+    UTTE_VariableTypeHint type;
+    bool bDeallocate;
+    UTTE_ParseResultStatus status;
+};
+```
+The difference is that `value` is now a `const char*` and that a new member called `bDeallocate` is added. If the `value` member is heap-allocated, you can set `bDeallocate` to automatically free it after use when calling the following functions:
+1. `UTTE_CGenerator_pushVariable`
+1. `UTTE_CGenerator_tryFreeCVariable`
+
+---
+
+The `pushVariable` functions a `UTTE_CFunctionHandle*`, which is a handle to a `UTTE::Function` in the functions' registry. The following functions take it:
+1. `UTTE_CGenerator_modify` - Given a Function handle and a `UTTE_CFunction` struct as arguments, will change the underlying function to the data of the `UTTE_CFunction` argument. If the `name` field of the `UTTE_CFunction` struct is set to an empty string, the name of the function will not be changed
+1. `UTTE_CGenerator_getName` - Given a Function handle, returns the name of the function
+
+The `UTTE_CFunction` struct is the C alternative of the `UTTE::Function` struct and looks like this:
+```cpp
+struct UTTE_CFunction
+{
+    const char* name;
+    UTTE_CFunctionCallback function;
+    bool bDeallocate;
+};
+```
+If `name` is set to a heap-allocated value, setting `bDeallocate` to `true` will free it in the following functions:
+1. `UTTE_CGenerator_modify`
+1. `UTTE_CGenerator_pushFunction`
+
+The `function` field is of type `UTTE_CFunctionCallback`, which is has the following signature: `UTTE_CVariable()(UTTE_CVariable*, size_t size, UTTE_CGenerator*)`.
+
+### Functions
+Functions are pushed using the `UTTE_CGenerator_pushFunction` function. The second argument needs to be a pointer to a `UTTE_CFunction` struct. It returns a `UTTE_CFunctionHandle*`, like `pushVariable`.
+
+## Setting variables and functions
+The `UTTE_CGenerator_setVariable` and `UTTE_CGenerator_setFunction` functions allow the user to iterate the internal generator registry for a function using a name. If found, its data is replaced by the given `UTTE_CVariable*` and `UTTE_CFunctionCallback` arguments, respectively.
+
+Both functions return `true` if a function is found and `false` if not.
+
+`UTTE_CGenerator_setVariable` will deallocate the `value` field of the `UTTE_CVariable` struct if the `bDeallocate` boolean is set to `true`.
+
+## Generating arrays
+To generate an array, call the `UTTE_CGenerator_makeArray` function. It takes a `char**` for the array and a `size_t` for its size. 
+
+It returns a `UTTE_CVariable` struct with a heap-allocated `value`. The `bDeallocate` member is set to `true`, so passing it to `UTTE_CGenerator_pushVariable` will free the memory automatically. Alternatively, use `UTTE_CGenerator_tryFreeCVariable` to free it manually.
+
+## Generating maps
+To generate a map, call the `UTTE_CGenerator_makeMap` function. It takes a `UTTE_CPair*` for the array and a `size_t` for its size.
+
+The `UTTE_CPair` struct stores a key and a value and looks like this:
+```cpp
+struct UTTE_CPair
+{
+    char* key;
+    char* val;
+};
+```
+
+It returns a `UTTE_CVariable` struct with a heap-allocated `value`. The `bDeallocate` member is set to `true`, so passing it to `UTTE_CGenerator_pushVariable` will free the memory automatically. Alternatively, use `UTTE_CGenerator_tryFreeCVariable` to free it manually.
