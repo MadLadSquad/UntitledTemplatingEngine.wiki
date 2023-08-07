@@ -1,6 +1,6 @@
-- [Home](https://github.com/MadLadSquad/UntitledTextGenerator/wiki/Home)
+- [Home](https://github.com/MadLadSquad/UntitledTemplatingEngine/wiki/Home)
 - Usage Guide
-   - [Installation guide](https://github.com/MadLadSquad/UntitledTextGenerator/wiki/Installation-guide)
-   - [Templating guide](https://github.com/MadLadSquad/UntitledTextGenerator/wiki/Templating-guide)
-   - [Working with the library API](https://github.com/MadLadSquad/UntitledTextGenerator/wiki/Working-with-the-API)
-   - [Creating custom functions](https://github.com/MadLadSquad/UntitledTextGenerator/wiki/Creating-custom-functions)
+   - [Installation guide](https://github.com/MadLadSquad/UntitledTemplatingEngine/wiki/Installation-guide)
+   - [Templating guide](https://github.com/MadLadSquad/UntitledTemplatingEngine/wiki/Templating-guide)
+   - [Working with the library API](https://github.com/MadLadSquad/UntitledTemplatingEngine/wiki/Working-with-the-API)
+   - [Creating custom functions](https://github.com/MadLadSquad/UntitledTemplatingEngine/wiki/Creating-custom-functions)
