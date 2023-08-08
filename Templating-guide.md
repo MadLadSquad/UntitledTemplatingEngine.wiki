@@ -153,3 +153,13 @@ Finally, the `cond` function can be used as a replacement of the `if` statement 
 The function takes a variadic list of arguments, where each odd index(counting from 1) corresponds to a boolean expression and each even index corresponds to a function. The only exception to this is the final argument, which should always be a function. It will be called if all other conditions fail.
 
 Note: if the fallback function is not set, the default fallback function will be called. It returns an empty string.
+
+## Important notes
+The following special functions differ in parsing behaviour:
+1. `func`
+1. `raw`
+1. `comment
+
+The differences are these:
+1. Trailing whitespace or separator characters are not removed from the last argument, so for example `{{ func A B C D E }}` will produce the string `A B C D E `
+1. There always needs to be a whitespace or separator character between the function name and the beginning of the raw string. This invalidates expressions like these: `{{ func{{ my_var }}}}`. Instead, a whitespace should always be added, like this: `{{ func {{my_var}}}}`
