@@ -1,5 +1,5 @@
 ## Installation
-Installing the engine is simple, simply compile all files under `src` with your project and provide a copy of `utfcpp`. If you don't have a copy of `utfcpp` compiled, simply add the one in the `ThirdParty` folder to your build.
+Installing the engine is simple, simply compile all files under `src` with your project and provide a copy of `utfcpp`.
 
 ## Configuration
 ### Custom string type
