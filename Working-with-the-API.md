@@ -7,11 +7,9 @@ The C++ API is part of the `Generator.hpp` header. Most functionality is contain
 To load a document, initialise the `UTTE::Generator` class using the default constructor, then call the `loadFromFile` or `loadFromString` functions like this:
 ```cpp
 UTTE::Generator generator{};
-generator.loadFromFile("test.tmpl", true, U'?');
+generator.loadFromFile("test.tmpl"');
 ```
-The `loadFromFile` and `loadFromString` functions both have the same signature. They receive a string which will be the file location or the buffer to be used. They also take 2 default arguments:
-1. bReplaceInvalidCharacters - Whether to replace invalid Unicode characters. Set to false by default
-1. replaceInvalid - The character to replace invalid characters with. Set to `U'?'` by default
+The `loadFromFile` and `loadFromString` functions both have the same signature. They receive a string which will be the file location or the buffer to be usedd.
 
 Both of these functions return an `InitialisationResult` struct, which looks like this:
 ```cpp
