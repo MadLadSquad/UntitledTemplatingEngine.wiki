@@ -7,6 +7,7 @@ Errors can easily be returned by using the `UTTE_ERROR` macro and passing an err
 
 ### `UTTE_PARSE_STATUS_OUT_OF_BOUNDS`
 This should be used in the following cases:
+
 1. Arguments are not of the required size, either below or above your limit
 1. A for loop has ended without returning
 1. An index is higher or equal to the size of an array

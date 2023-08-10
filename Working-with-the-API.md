@@ -66,6 +66,7 @@ struct Variable
 };
 ```
 Its members are the following:
+
 1. `value` - The value of the variable
 1. `VariableTypeHint` - A hint to the type of the variable
 1. `status` - The status of a variable when returning from a function. Used to tell the parser to shut down on error
@@ -104,6 +105,7 @@ Tip: If you want to change the value of a variable from a custom function, use t
 UTTE_VARIABLE_SET_NEW_VAL(key, a, a.first, UTTE_VARIABLE_TYPE_HINT_NORMAL);
 ```
 In this example, the arguments are like this:
+
 1. `key` - The `Function&` returned by `pushVariable`
 1. `a` - A struct to pass to the internal lambda through the capture, in this case an `std::pair`
 1. `a.first` - The new value of the variable
@@ -166,12 +168,14 @@ struct UTTE_CVariable
 };
 ```
 The difference is that `value` is now a `const char*` and that a new member called `bDeallocate` is added. If the `value` member is heap-allocated, you can set `bDeallocate` to automatically free it after use when calling the following functions:
+
 1. `UTTE_CGenerator_pushVariable`
 1. `UTTE_CGenerator_tryFreeCVariable`
 
 ---
 
 The `pushVariable` functions a `UTTE_CFunctionHandle*`, which is a handle to a `UTTE::Function` in the functions' registry. The following functions take it:
+
 1. `UTTE_CGenerator_modify` - Given a Function handle and a `UTTE_CFunction` struct as arguments, will change the underlying function to the data of the `UTTE_CFunction` argument. If the `name` field of the `UTTE_CFunction` struct is set to an empty string, the name of the function will not be changed
 1. `UTTE_CGenerator_getName` - Given a Function handle, returns the name of the function
 
@@ -185,6 +189,7 @@ struct UTTE_CFunction
 };
 ```
 If `name` is set to a heap-allocated value, setting `bDeallocate` to `true` will free it in the following functions:
+
 1. `UTTE_CGenerator_modify`
 1. `UTTE_CGenerator_pushFunction`
 

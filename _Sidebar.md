@@ -1,6 +1,6 @@
 - [Home](https://github.com/MadLadSquad/UntitledTemplatingEngine/wiki/Home)
 - Usage Guide
-   - [Installation guide](https://github.com/MadLadSquad/UntitledTemplatingEngine/wiki/Installation-guide)
-   - [Templating guide](https://github.com/MadLadSquad/UntitledTemplatingEngine/wiki/Templating-guide)
-   - [Working with the library API](https://github.com/MadLadSquad/UntitledTemplatingEngine/wiki/Working-with-the-API)
-   - [Tips for custom functions](https://github.com/MadLadSquad/UntitledTemplatingEngine/wiki/Tips-for-creating-custom-functions)
+    - [Installation guide](https://github.com/MadLadSquad/UntitledTemplatingEngine/wiki/Installation-guide)
+    - [Templating guide](https://github.com/MadLadSquad/UntitledTemplatingEngine/wiki/Templating-guide)
+    - [Working with the library API](https://github.com/MadLadSquad/UntitledTemplatingEngine/wiki/Working-with-the-API)
+    - [Tips for custom functions](https://github.com/MadLadSquad/UntitledTemplatingEngine/wiki/Tips-for-creating-custom-functions)

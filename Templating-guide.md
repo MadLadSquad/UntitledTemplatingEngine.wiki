@@ -6,6 +6,7 @@ By default, we ship with a standard library containing basic functionality that 
 Before we begin with the actual guide, we need to explain the type system of the templating engine. Our custom language is weakly-typed and uses strings to represent all values.
 
 We also support 4 type hints:
+
 1. Normal - A regular string
 1. Function - The string contains code that can be passed to the parser. Commonly, this is used for function bodies of functions like `for` and `if`
 1. Array - The string needs to be treated as an array
@@ -39,6 +40,7 @@ You can iterate an array like this:
 }} }}
 ```
 Its arguments are like this:
+
 1. Name of the iterator variable
 1. The array data. If not forwarded by a variable function call, it will iterate the string
 1. A function representing the body of the function - Inside the body you can reference the iterator variables
@@ -52,6 +54,7 @@ Value: {{ val }}
 }} }}
 ```
 Its arguments are like this:
+
 1. Name for the key iterator variable
 1. Name for the value iterator variable
 1. The array data. If not forwarded by a variable function call, the parser will return an error
@@ -105,6 +108,7 @@ As you can see, we call `{{ my-func-call-num }}`. As functions can add additiona
 
 ## Boolean operators
 The following functions implement boolean iterator constructs:
+
 1. `==` - Checks if all values of the variadic arguments list of the function are equal
 1. `!=` - Checks if all values of the variadic arguments list of the function are not equal
 1. `&&` - Returns the value of a boolean AND operation done on all arguments, part of the variadic arguments list of the function
@@ -121,6 +125,7 @@ The `if` functions is different by most `if` statements in modern programming la
 }}
 ```
 The arguments are like this:
+
 1. A boolean expression
 1. A function that will be called if the previous argument is set to true
 1. A function that will be called if the previous argument is set to false
@@ -135,6 +140,7 @@ Additionally, the `switch` function can be used as a switch statement in high le
 }}
 ```
 The arguments are like this:
+
 1. Value to match
 1. A variadic arguments list. Arguments should be ordered so that each argument with an odd index(starting from 1) corresponds to a value, and each with an even corresponds to a function. The only exception is the last argument, which may be a function.
 1. The last argument is the fallback function.
@@ -156,10 +162,12 @@ Note: if the fallback function is not set, the default fallback function will be
 
 ## Important notes
 The following special functions differ in parsing behaviour:
+
 1. `func`
 1. `raw`
 1. `comment
 
 The differences are these:
+
 1. Trailing whitespace or separator characters are not removed from the last argument, so for example `{{ func A B C D E }}` will produce the string `A B C D E `
 1. There always needs to be a whitespace or separator character between the function name and the beginning of the raw string. This invalidates expressions like these: `{{ func{{ my_var }}}}`. Instead, a whitespace should always be added, like this: `{{ func {{my_var}}}}`
