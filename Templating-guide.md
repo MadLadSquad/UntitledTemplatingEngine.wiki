@@ -165,7 +165,7 @@ The following special functions differ in parsing behaviour:
 
 1. `func`
 1. `raw`
-1. `comment
+1. `comment`
 
 The differences are these:
 
