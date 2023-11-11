@@ -1,9 +1,14 @@
-The engine uses syntax that is similar to [Liquid](https://shopify.github.io/liquid/) or [Mustache](https://mustache.github.io/), but while looking alike, they are totally different. That's because this template engine uses a lisp-like language for templates. This allows the parser to accept adding custom C and C++ functions.
+The engine uses syntax that is similar to [Liquid](https://shopify.github.io/liquid/) or 
+[Mustache](https://mustache.github.io/), but while looking alike, they are totally different. That's because this 
+template engine uses a lisp-like language for templates. This allows the parser to accept adding custom C and C++ 
+functions.
 
-By default, we ship with a standard library containing basic functionality that most projects will use close to 100% of the time.
+By default, we ship with a standard library containing basic functionality that most projects will use close to 100% 
+of the time.
 
 ## Type system
-Before we begin with the actual guide, we need to explain the type system of the templating engine. Our custom language is weakly-typed and uses strings to represent all values.
+Before we begin with the actual guide, we need to explain the type system of the templating engine. 
+Our custom language is weakly-typed and uses strings to represent all values.
 
 We also support 4 type hints:
 
@@ -61,19 +66,23 @@ Its arguments are like this:
 1. A function representing the body of the function - Inside the body you can reference the iterator variables
 
 ### The `list` function
-The `list` function takes a variadic list of arguments and converts it into an array variable that can be forwarded to any function that requires an array argument. It is used like this:
+The `list` function takes a variadic list of arguments and converts it into an array variable that can be forwarded to 
+any function that requires an array argument. It is used like this:
 ```liquid
 {{ list A B C D E F }}
 ```
 
 ### The `dict` function
-The `dict` function takes a variadic list of arguments and converts it into a map variable that can be forwarded to any function that requires a map argument. It is used like this:
+The `dict` function takes a variadic list of arguments and converts it into a map variable that can be forwarded to any
+function that requires a map argument. It is used like this:
 ```liquid
 {{ dict A B C D E F }}
 ```
-Each odd element(counting from 1) of the variadic arguments list is used as the key, while each odd element is used as the value. 
+Each odd element(counting from 1) of the variadic arguments list is used as the key, while each odd element is used 
+as the value. 
 
-Note: If the function call has an odd number of arguments i.e. the last argument is a new key, not a new value, the key will be created with an empty value.
+Note: If the function call has an odd number of arguments i.e. the last argument is a new key, not a new value, 
+the key will be created with an empty value.
 
 ## The `raw` function
 The `raw` function constructs a raw string, which is not parsed. It is used like this:
@@ -94,17 +103,21 @@ This will return the following string:
 ```
 
 ## The `comment` function
-You can use the `comment` function to write comments in the file template without being saved to the final template. It is used like this:
+You can use the `comment` function to write comments in the file template without being saved to the final template. 
+It is used like this:
 ```liquid
 {{ comment This is a comment and will only be here in the template }}
 ```
 
 ## The `func` function
-The `func` function returns an unformatted raw string from its arguments and marks it with the function hint. This allows other functions to use it as a callback function by passing its string data to a parser instance. It is used like this:
+The `func` function returns a raw string with no formatting from its arguments and marks it with the function hint. 
+This allows other functions to use it as a callback function by passing its string data to a parser instance. 
+It is used like this:
 ```liquid
 {{ my-func {{ func This raw string will be passed to "my-func". Call number: {{ my-func-call-num }} }} }}
 ```
-As you can see, we call `{{ my-func-call-num }}`. As functions can add additional variables and functions to the parser, functions that accept functions can utilise this to enable the function callback to have access to certain values.
+As you can see, we call `{{ my-func-call-num }}`. As functions can add additional variables and functions to the parser, 
+functions that accept functions can utilise this to enable the function callback to have access to certain values.
 
 ## Boolean operators
 The following functions implement boolean iterator constructs:
@@ -117,7 +130,9 @@ The following functions implement boolean iterator constructs:
 
 ## Branches
 ### The `if` function
-The `if` functions is different by most `if` statements in modern programming languages. It's more like the [ternary operator](https://en.wikipedia.org/wiki/Ternary_conditional_operator), without the possibility of assigning a variable to the result. It looks like this:
+The `if` functions is different by most `if` statements in modern programming languages. It's more like the 
+[ternary operator](https://en.wikipedia.org/wiki/Ternary_conditional_operator), without the possibility of assigning a 
+variable to the result. It looks like this:
 ```liquid
 {{ if {{ == {{ value }} test }}
     {{ func {{ test_val }} }}
@@ -131,7 +146,8 @@ The arguments are like this:
 1. A function that will be called if the previous argument is set to false
 
 ### The `switch` function
-Additionally, the `switch` function can be used as a switch statement in high level languages like JavaScript. The syntax looks like this:
+Additionally, the `switch` function can be used as a switch statement in high level languages like JavaScript. 
+The syntax looks like this:
 ```liquid
 {{ switch {{ value }} 
     test {{ func {{ test_val}} }}
@@ -145,10 +161,12 @@ The arguments are like this:
 1. A variadic arguments list. Arguments should be ordered so that each argument with an odd index(starting from 1) corresponds to a value, and each with an even corresponds to a function. The only exception is the last argument, which may be a function.
 1. The last argument is the fallback function.
 
-Note 1: If the switch function is called with such arguments, that the last argument is a function that is also used to match a value, the fallback function is set to the default fallback function, which returns an empty string
+Note 1: If the switch function is called with such arguments, that the last argument is a function that is also used to 
+match a value, the fallback function is set to the default fallback function, which returns an empty string
 
 ### The `cond` function
-Finally, the `cond` function can be used as a replacement of the `if` statement in modern programming languages. It looks like this:
+Finally, the `cond` function can be used as a replacement of the `if` statement in modern programming languages. 
+It looks like this:
 ```liquid
 {{ cond
     {{ == {{ value }} test }}{{ func {{ test_val }} }}
@@ -156,7 +174,9 @@ Finally, the `cond` function can be used as a replacement of the `if` statement 
     {{ func {{ fallback_val }} }}
 }}
 ```
-The function takes a variadic list of arguments, where each odd index(counting from 1) corresponds to a boolean expression and each even index corresponds to a function. The only exception to this is the final argument, which should always be a function. It will be called if all other conditions fail.
+The function takes a variadic list of arguments, where each odd index(counting from 1) corresponds to a boolean 
+expression and each even index corresponds to a function. The only exception to this is the final argument, 
+which should always be a function. It will be called if all other conditions fail.
 
 Note: if the fallback function is not set, the default fallback function will be called. It returns an empty string.
 
