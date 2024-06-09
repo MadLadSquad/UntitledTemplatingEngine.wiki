@@ -81,7 +81,8 @@ function that requires a map argument. It is used like this:
 Each odd element(counting from 1) of the variadic arguments list is used as the key, while each odd element is used 
 as the value. 
 
-Note: If the function call has an odd number of arguments i.e. the last argument is a new key, not a new value, 
+> [!NOTE]
+> If the function call has an odd number of arguments i.e. the last argument is a new key, not a new value, 
 the key will be created with an empty value.
 
 ## The `raw` function
@@ -161,7 +162,8 @@ The arguments are like this:
 1. A variadic arguments list. Arguments should be ordered so that each argument with an odd index(starting from 1) corresponds to a value, and each with an even corresponds to a function. The only exception is the last argument, which may be a function.
 1. The last argument is the fallback function.
 
-Note 1: If the switch function is called with such arguments, that the last argument is a function that is also used to 
+> [!NOTE]
+> If the switch function is called with such arguments, that the last argument is a function that is also used to 
 match a value, the fallback function is set to the default fallback function, which returns an empty string
 
 ### The `cond` function
@@ -178,7 +180,8 @@ The function takes a variadic list of arguments, where each odd index(counting f
 expression and each even index corresponds to a function. The only exception to this is the final argument, 
 which should always be a function. It will be called if all other conditions fail.
 
-Note: if the fallback function is not set, the default fallback function will be called. It returns an empty string.
+> [!NOTE]
+> If the fallback function is not set, the default fallback function will be called. It returns an empty string.
 
 ## Important notes
 The following special functions differ in parsing behaviour:
