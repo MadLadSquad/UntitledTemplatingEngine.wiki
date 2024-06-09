@@ -1,9 +1,9 @@
 The engine uses syntax that is similar to [Liquid](https://shopify.github.io/liquid/) or 
-[Mustache](https://mustache.github.io/), but while looking alike, they are totally different. That's because this 
-template engine uses a lisp-like language for templates. This allows the parser to accept adding custom C and C++ 
+[Mustache](https://mustache.github.io/), but while looking alike, they are totally different. That's because this
+template engine uses a lisp-like language for templates. This allows the parser to accept adding custom C and C++
 functions.
 
-By default, we ship with a standard library containing basic functionality that most projects will use close to 100% 
+By default, we ship with a standard library containing basic functionality, that most projects will use close to 100% 
 of the time.
 
 ## Type system
@@ -78,7 +78,7 @@ function that requires a map argument. It is used like this:
 ```liquid
 {{ dict A B C D E F }}
 ```
-Each odd element(counting from 1) of the variadic arguments list is used as the key, while each odd element is used 
+Each odd element(counting from 1) of the variadic arguments list is used as the key, while each even element is used 
 as the value. 
 
 > [!NOTE]
@@ -104,7 +104,7 @@ This will return the following string:
 ```
 
 ## The `comment` function
-You can use the `comment` function to write comments in the file template without being saved to the final template. 
+You can use the `comment` function to write comments in the file template, without them being saved to the final template. 
 It is used like this:
 ```liquid
 {{ comment This is a comment and will only be here in the template }}
@@ -131,7 +131,7 @@ The following functions implement boolean iterator constructs:
 
 ## Branches
 ### The `if` function
-The `if` functions is different by most `if` statements in modern programming languages. It's more like the 
+The `if` functions is different compared to most `if` statements in modern programming languages. It's more like the 
 [ternary operator](https://en.wikipedia.org/wiki/Ternary_conditional_operator), without the possibility of assigning a 
 variable to the result. It looks like this:
 ```liquid

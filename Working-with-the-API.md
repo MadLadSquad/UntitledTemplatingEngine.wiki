@@ -77,8 +77,8 @@ Its members are the following:
 1. `status` - The status of a variable when returning from a function. Used to tell the parser to shut down on error
 1. `_internalBoolComment` - Whether to treat the variable like a comment. Do not use
 
-Tip: when returning an error from a function, use the `UTTE_ERROR(x)` macro. It only takes a single argument, 
-which is the `ParseResultStatus` enum.
+> [!TIP]
+> When returning an error from a function, use the `UTTE_ERROR(x)` macro. It only takes a single argument, which is the `ParseResultStatus` enum.
 
 The `VariableTypeHint` enum looks like this:
 ```cpp
@@ -109,11 +109,12 @@ The `name` member is the name of the function, while the `function` member is th
 It is of type `std::function<Func>`, where `Func` is a type definition of 
 `Variable(std::vector<Variable>&, UTTE::Generator*)`.
 
-Tip: If you want to change the value of a variable from a custom function, 
-use the `UTTE_VARIABLE_SET_NEW_VAL` macro like this:
-```cpp
-UTTE_VARIABLE_SET_NEW_VAL(key, a, a.first, UTTE_VARIABLE_TYPE_HINT_NORMAL);
-```
+> [!TIP]
+> If you want to change the value of a variable from a custom function, use the `UTTE_VARIABLE_SET_NEW_VAL` macro like this:
+> ```cpp
+> UTTE_VARIABLE_SET_NEW_VAL(key, a, a.first, UTTE_VARIABLE_TYPE_HINT_NORMAL);
+> ```
+
 In this example, the arguments are like this:
 
 1. `key` - The `Function&` returned by `pushVariable`
@@ -226,7 +227,7 @@ If `name` is set to a heap-allocated value, setting `bDeallocate` to `true` will
 1. `UTTE_CGenerator_modify`
 1. `UTTE_CGenerator_pushFunction`
 
-The `function` field is of type `UTTE_CFunctionCallback`, which is has the following signature: 
+The `function` field is of type `UTTE_CFunctionCallback`, which has the following signature: 
 `UTTE_CVariable()(UTTE_CVariable*, size_t size, UTTE_CGenerator*)`.
 
 ### Functions

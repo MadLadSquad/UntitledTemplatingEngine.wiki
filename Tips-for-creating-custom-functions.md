@@ -1,5 +1,5 @@
 ## Reporting errors
-Due to the weakly typed nature of the parser and the fact that functions receive arguments as an array with 
+Due to the weakly typed nature of the parser, and the fact that functions receive arguments as an array with 
 variable length, it's important to do proper error checking.
 
 Since functions return a `Variable`, setting its `status` member to any value other than `UTTE_PARSE_STATUS_SUCCESS` 
@@ -18,11 +18,11 @@ This should be used in the following cases:
 Return this if a value is invalid and was not what was expected.
 
 ### `UTTE_PARSE_STATUS_INVALID_TYPE`
-Return this if 1 or more types are not what was expected.
+Return this if one or more types are not what was expected.
 
 ## Checking if a variable is a boolean expression
 The `UTTE::CoreFuncs::getBooleanV` function takes a string as an argument and returns a boolean with the value of the 
-boolean string. Works with booleans represented as numbers and as words like `true` and `false`
+boolean string. Works with booleans represented as numbers and as words like `true` and `false`.
 
 Additionally, a C version exists that takes a `const char*`, named `UTTE_CoreFuncts_getBooleanV`.
 
