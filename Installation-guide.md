@@ -30,5 +30,6 @@ class my_map
 Otherwise, our type definition will not work.
 
 ### Exporting symbols when compiling a DLL
-To export symbols when compiling a DLL, simply define the `UVK_LOG_EXPORT_FROM_LIBRARY` macro on all builds and
-the `UVK_LIB_COMPILE` macro when compiling the library.
+If you want to export the symbols of the library out of a DLL, simply define the `MLS_EXPORT_LIBRARY` macro. 
+Then when building the library, make sure the macro `MLS_LIB_COMPILE` is enabled.
+
