@@ -37,7 +37,7 @@ struct ParseResult
     Variable _internalBuffer;
 };
 ```
-The resulting string is the `result` member, which is a pointer to an `std::string`. 
+The resulting string is the `result` member, which is a pointer to an `std::string`.
 
 The `status` member is of type `ParseResultStatus`, which looks like this:
 ```cpp
@@ -52,7 +52,7 @@ enum ParseResultStatus
 ```
 It can be used to do error checking.
 
-Finally, the `_internalBuffer` variable contains rubbish intermediate internal data. You should not use it.
+Finally, the `_internalBuffer` variable contains intermediate internal data. You should not use it.
 
 ## Adding additional variables and functions
 You can add additional variables and functions by calling the `pushVariable` and `pushFunction` members, respectively.
@@ -136,32 +136,32 @@ The second argument is a `const Variable&` or a `const std::function<Func>&`, fo
 respectively.
 
 ## Creating arrays and maps
-To push array and map variables to the generator, use the `makeArray` and `makeMap` static member functions of the 
-`Generator` class. They take a `const std::vector<std::string>&` and `const std::map<std::string, std::string>&` 
-respectively and both return a `Variable` struct that can be used directly with `pushVariable`
+To push array and map variables to the generator, use the `makeArray` and `makeMap` static member functions of the
+`Generator` class. They take a `const std::vector<std::string>&` and `const std::map<std::string, std::string>&`
+respectively, and both return a `Variable` struct that can be used directly with `pushVariable`.
 
 ## Returning arrays and maps from custom functions
-When in a custom function, it may be convenient to return an array or map. This, however, requires you to store the 
-given map or array beyond the lifetime of the given function. Instead of making you create your own custom registry to 
+When in a custom function, it may be convenient to return an array or map. This, however, requires you to store the
+given map or array beyond the lifetime of the given function. Instead of making you create your own custom registry to
 store these variables, the parser can create and store them for you automatically.
 
-The `UTTE::Generator::requestArrayWithGC` and `UTTE::Generator::requestMapWithGC` functions return a reference to an 
-array and map, respectively. The underlying variables have the same lifetime as the generator.
+The `UTTE::Generator::requestArrayWithGC` and `UTTE::Generator::requestMapWithGC` functions return a reference to an
+array and map respectively. The underlying variables have the same lifetime as the generator.
 
 ## Getting the internal functions registry
-Some special functions may need more control over what functions are part of the registry. For systems that want 
-tighter security, this may even mean removing components of the standard library. To get full access to the functions 
-registry call `UTTE::Generator::getFunctionsRegistry`.
+Some special functions may need more control over what functions are part of the registry. For systems that want
+tighter security, this may even mean removing components of the standard library. To get full access to the functions
+registry, call `UTTE::Generator::getFunctionsRegistry`.
 
 It returns a reference to an array of `UTTE::Function`.
 
 # C API
-The C API has a lot of overlap with the C++ one, therefore, make sure to read through the entire 
-C++ API part of the page, before continuing to read about the C API. This guide will only cover parts of the API 
+The C API has a lot of overlap with the C++ one; therefore, make sure to read through the entire
+C++ API part of the page before continuing to read about the C API. This guide will only cover parts of the API
 that are different from the C++ one.
 
-Most functions that are part of the C API are the same as the one in the C++ API, except that the `::` operator is 
-replaced by a `_`, making the C++ function `UTTE::Generator::loadFromFile` into the C function 
+Most functions that are part of the C API are the same as the ones in the C++ API, except that the `::` operator is
+replaced by a `_`, making the C++ function `UTTE::Generator::loadFromFile` into the C function
 `UTTE_CGenerator_loadFromFile`.
 
 ## Creating the generator
@@ -172,7 +172,7 @@ this handle needs to be freed using the `UTTE_CGeneratorFree` function.
 All functions that are related to the generator take a `UTTE_CGenerator*` as their first argument.
 
 ## The `UTTE_CParseResult` struct
-The C alternative to the `UTTE::ParseResult` struct is `UTTE_CParseReult`. It is returned by `UTTE_Generator_parse` 
+The C alternative to the `UTTE::ParseResult` struct is `UTTE_CParseResult`. It is returned by `UTTE_Generator_parse`
 and looks like this:
 ```cpp
 struct UTTE_CParseResult
@@ -181,7 +181,7 @@ struct UTTE_CParseResult
     const char* result;
 };
 ```
-The only significant difference is the replacement of `utte_string` with `const char*` for the `result` member
+The only significant difference is the replacement of `utte_string` with `const char*` for the `result` member.
 
 ## Pushing variables and functions
 ### Variables
@@ -198,8 +198,8 @@ struct UTTE_CVariable
     UTTE_ParseResultStatus status;
 };
 ```
-The difference is that `value` is now a `const char*` and that a new member called `bDeallocate` is added. 
-If the `value` member is heap-allocated, you can set `bDeallocate` to automatically free it after use when 
+The difference is that `value` is now a `const char*` and that a new member called `bDeallocate` is added.
+If the `value` member is heap-allocated, you can set `bDeallocate` to automatically free it after use when
 calling the following functions:
 
 1. `UTTE_CGenerator_pushVariable`
@@ -207,7 +207,7 @@ calling the following functions:
 
 ---
 
-The `pushVariable` functions a `UTTE_CFunctionHandle*`, which is a handle to a `UTTE::Function` in the functions' 
+The `pushVariable` function returns a `UTTE_CFunctionHandle*`, which is a handle to a `UTTE::Function` in the functions
 registry. The following functions take it:
 
 1. `UTTE_CGenerator_modify` - Given a Function handle and a `UTTE_CFunction` struct as arguments, will change the underlying function to the data of the `UTTE_CFunction` argument. If the `name` field of the `UTTE_CFunction` struct is set to an empty string, the name of the function will not be changed
@@ -227,8 +227,8 @@ If `name` is set to a heap-allocated value, setting `bDeallocate` to `true` will
 1. `UTTE_CGenerator_modify`
 1. `UTTE_CGenerator_pushFunction`
 
-The `function` field is of type `UTTE_CFunctionCallback`, which has the following signature: 
-`UTTE_CVariable()(UTTE_CVariable*, size_t size, UTTE_CGenerator*)`.
+The `function` field is of type `UTTE_CFunctionCallback`, which has the following signature:
+`UTTE_CVariable(*)(UTTE_CVariable*, size_t size, UTTE_CGenerator*)`.
 
 ### Functions
 Functions are pushed using the `UTTE_CGenerator_pushFunction` function. The second argument needs to be a pointer to a 
@@ -245,18 +245,18 @@ Both functions return `true` if a function is found and `false` if not.
 boolean is set to `true`.
 
 ## Generating arrays
-To generate an array, call the `UTTE_CGenerator_makeArray` function. It takes a `char**` for the array and a 
-`size_t` for its size. 
+To generate an array, call the `UTTE_CGenerator_makeArray` function. It takes a `char**` for the array and a
+`size_t` for its size.
 
-It returns a `UTTE_CVariable` struct with a heap-allocated `value`. The `bDeallocate` member is set to `true`, 
-so passing it to `UTTE_CGenerator_pushVariable` will free the memory automatically. Alternatively, 
+It returns a `UTTE_CVariable` struct with a heap-allocated `value`. The `bDeallocate` member is set to `true`,
+so passing it to `UTTE_CGenerator_pushVariable` will free the memory automatically. Alternatively,
 use `UTTE_CGenerator_tryFreeCVariable` to free it manually.
 
 ## Generating maps
-To generate a map, call the `UTTE_CGenerator_makeMap` function. It takes a `UTTE_CPair*` for the array and a 
+To generate a map, call the `UTTE_CGenerator_makeMap` function. It takes a `UTTE_CPair*` for the array and a
 `size_t` for its size.
 
-The `UTTE_CPair` struct stores a key and a value and looks like this:
+The `UTTE_CPair` struct stores a key and a value, and looks like this:
 ```cpp
 struct UTTE_CPair
 {

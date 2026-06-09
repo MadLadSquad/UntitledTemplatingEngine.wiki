@@ -1,5 +1,5 @@
 ## Installation
-Installing the engine is simple, simply compile all files under `src` statically with your project.
+Installing the engine is simple: simply compile all files under `src` statically with your project.
 
 ## Configuration
 ### Custom string type
@@ -10,7 +10,7 @@ and the `UTTE_CUSTOM_STRING_INCLUDE` macro to be equal to the include path in qu
 #define UTTE_CUSTOM_STRING_INCLUDE "my_string.h"
 ```
 Make sure that your string class is fully compatible with standard C++ I/O streams, and that it can be initialised with
-an `std::string`(usage of `std::string` in the library is rare but is needed in some places).
+an `std::string` (usage of `std::string` in the library is rare but is needed in some places).
 
 ### Custom map type
 You can also provide a custom map type by defining the `UTTE_CUSTOM_MAP` macro to be equal to the given type,
@@ -30,6 +30,6 @@ class my_map
 Otherwise, our type definition will not work.
 
 ### Exporting symbols when compiling a DLL
-If you want to export the symbols of the library out of a DLL, simply define the `MLS_EXPORT_LIBRARY` macro. 
-Then when building the library, make sure the macro `MLS_LIB_COMPILE` is enabled.
+If you want to export the symbols of the library out of a DLL, simply define the `MLS_EXPORT_LIBRARY` macro.
+Then, when building the library, make sure the macro `MLS_LIB_COMPILE` is enabled.
 

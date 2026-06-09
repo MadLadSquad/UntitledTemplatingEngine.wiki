@@ -3,11 +3,11 @@ The engine uses syntax that is similar to [Liquid](https://shopify.github.io/liq
 template engine uses a lisp-like language for templates. This allows the parser to accept adding custom C and C++
 functions.
 
-By default, we ship with a standard library containing basic functionality, that most projects will use close to 100% 
+By default, we ship with a standard library containing basic functionality that most projects will use close to 100%
 of the time.
 
 ## Type system
-Before we begin with the actual guide, we need to explain the type system of the templating engine. 
+Before we begin with the actual guide, we need to explain the type system of the templating engine.
 Our custom language is weakly-typed and uses strings to represent all values.
 
 We also support 4 type hints:
@@ -78,11 +78,11 @@ function that requires a map argument. It is used like this:
 ```liquid
 {{ dict A B C D E F }}
 ```
-Each odd element(counting from 1) of the variadic arguments list is used as the key, while each even element is used 
-as the value. 
+Each odd element (counting from 1) of the variadic arguments list is used as the key, while each even element is used
+as the value.
 
 > [!NOTE]
-> If the function call has an odd number of arguments i.e. the last argument is a new key, not a new value, 
+> If the function call has an odd number of arguments, i.e. the last argument is a new key, not a new value,
 the key will be created with an empty value.
 
 ## The `raw` function
@@ -104,35 +104,35 @@ This will return the following string:
 ```
 
 ## The `comment` function
-You can use the `comment` function to write comments in the file template, without them being saved to the final template. 
+You can use the `comment` function to write comments in the file template without them being saved to the final template.
 It is used like this:
 ```liquid
 {{ comment This is a comment and will only be here in the template }}
 ```
 
 ## The `func` function
-The `func` function returns a raw string with no formatting from its arguments and marks it with the function hint. 
-This allows other functions to use it as a callback function by passing its string data to a parser instance. 
+The `func` function returns a raw string with no formatting from its arguments and marks it with the function hint.
+This allows other functions to use it as a callback function by passing its string data to a parser instance.
 It is used like this:
 ```liquid
 {{ my-func {{ func This raw string will be passed to "my-func". Call number: {{ my-func-call-num }} }} }}
 ```
-As you can see, we call `{{ my-func-call-num }}`. As functions can add additional variables and functions to the parser, 
+As you can see, we call `{{ my-func-call-num }}`. As functions can add additional variables and functions to the parser,
 functions that accept functions can utilise this to enable the function callback to have access to certain values.
 
 ## Boolean operators
-The following functions implement boolean iterator constructs:
+The following functions implement boolean operator constructs:
 
 1. `==` - Checks if all values of the variadic arguments list of the function are equal
 1. `!=` - Checks if all values of the variadic arguments list of the function are not equal
-1. `&&` - Returns the value of a boolean AND operation done on all arguments, part of the variadic arguments list of the function
-1. `||` - Returns the value of a boolean OR operation done on all arguments, part of the variadic arguments list of the function
+1. `&&` - Returns the value of a boolean AND operation done on all arguments part of the variadic arguments list of the function
+1. `||` - Returns the value of a boolean OR operation done on all arguments part of the variadic arguments list of the function
 1. `!` - Given a single argument with a boolean value, returns its boolean NOT value
 
 ## Branches
 ### The `if` function
-The `if` functions is different compared to most `if` statements in modern programming languages. It's more like the 
-[ternary operator](https://en.wikipedia.org/wiki/Ternary_conditional_operator), without the possibility of assigning a 
+The `if` function is different compared to most `if` statements in modern programming languages. It's more like the
+[ternary operator](https://en.wikipedia.org/wiki/Ternary_conditional_operator), without the possibility of assigning a
 variable to the result. It looks like this:
 ```liquid
 {{ if {{ == {{ value }} test }}
@@ -147,7 +147,7 @@ The arguments are like this:
 1. A function that will be called if the previous argument is set to false
 
 ### The `switch` function
-Additionally, the `switch` function can be used as a switch statement in high level languages like JavaScript. 
+Additionally, the `switch` function can be used as a switch statement in high-level languages like JavaScript.
 The syntax looks like this:
 ```liquid
 {{ switch {{ value }} 
@@ -159,15 +159,15 @@ The syntax looks like this:
 The arguments are like this:
 
 1. Value to match
-1. A variadic arguments list. Arguments should be ordered so that each argument with an odd index(starting from 1) corresponds to a value, and each with an even corresponds to a function. The only exception is the last argument, which may be a function.
+1. A variadic arguments list. Arguments should be ordered so that each argument with an odd index (starting from 1) corresponds to a value, and each with an even index corresponds to a function. The only exception is the last argument, which may be a function.
 1. The last argument is the fallback function.
 
 > [!NOTE]
-> If the switch function is called with such arguments, that the last argument is a function that is also used to 
-match a value, the fallback function is set to the default fallback function, which returns an empty string
+> If the switch function is called with such arguments that the last argument is a function that is also used to
+match a value, the fallback function is set to the default fallback function, which returns an empty string.
 
 ### The `cond` function
-Finally, the `cond` function can be used as a replacement of the `if` statement in modern programming languages. 
+Finally, the `cond` function can be used as a replacement for the `if` statement in modern programming languages.
 It looks like this:
 ```liquid
 {{ cond
@@ -176,8 +176,8 @@ It looks like this:
     {{ func {{ fallback_val }} }}
 }}
 ```
-The function takes a variadic list of arguments, where each odd index(counting from 1) corresponds to a boolean 
-expression and each even index corresponds to a function. The only exception to this is the final argument, 
+The function takes a variadic list of arguments, where each odd index (counting from 1) corresponds to a boolean
+expression and each even index corresponds to a function. The only exception to this is the final argument,
 which should always be a function. It will be called if all other conditions fail.
 
 > [!NOTE]
