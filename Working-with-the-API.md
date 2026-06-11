@@ -167,12 +167,12 @@ replaced by a `_`, making the C++ function `UTTE::Generator::loadFromFile` into 
 ## Creating the generator
 In the C API, the generator is created by calling the `UTTE_CGenerator_Allocate` function. 
 It returns a pointer of type `UTTE_CGenerator`. Since C generators are allocated on the heap, 
-this handle needs to be freed using the `UTTE_CGeneratorFree` function.
+this handle needs to be freed using the `UTTE_CGenerator_Free` function.
 
 All functions that are related to the generator take a `UTTE_CGenerator*` as their first argument.
 
 ## The `UTTE_CParseResult` struct
-The C alternative to the `UTTE::ParseResult` struct is `UTTE_CParseResult`. It is returned by `UTTE_Generator_parse`
+The C alternative to the `UTTE::ParseResult` struct is `UTTE_CParseResult`. It is returned by `UTTE_CGenerator_parse`
 and looks like this:
 ```cpp
 struct UTTE_CParseResult
