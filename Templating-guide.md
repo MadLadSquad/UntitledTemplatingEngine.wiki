@@ -1,6 +1,6 @@
 The engine uses syntax that is similar to [Liquid](https://shopify.github.io/liquid/) or 
-[Mustache](https://mustache.github.io/), but while looking alike, they are totally different. That's because this
-template engine uses a lisp-like language for templates. This allows the parser to accept adding custom C and C++
+[Mustache](https://mustache.github.io/), but despite looking alike, they are fundamentally different. That's because this
+template engine uses a Lisp-like language for templates. This allows the parser to be extended with custom C and C++
 functions.
 
 By default, we ship with a standard library containing basic functionality that most projects will use close to 100%
@@ -37,6 +37,8 @@ A map can be accessed by replacing the numeric index with a string:
 ```liquid
 {{ at {{ my-map }} my-key }}
 ```
+If the value is neither an array nor a map, `at` treats it as a plain string and returns the character at the given
+index, or an empty string if the index is out of range.
 
 ### Iterating using the `for` function
 You can iterate an array like this:
@@ -47,8 +49,8 @@ You can iterate an array like this:
 Its arguments are like this:
 
 1. Name of the iterator variable
-1. The array data. If not forwarded by a variable function call, it will iterate the string
-1. A function representing the body of the function - Inside the body you can reference the iterator variables
+1. The array data. This must be an actual array (e.g. produced by `list` or forwarded by a variable function call); otherwise the parser returns an error
+1. A function representing the body of the loop - inside the body you can reference the iterator variable
 
 ---
 
@@ -62,8 +64,8 @@ Its arguments are like this:
 
 1. Name for the key iterator variable
 1. Name for the value iterator variable
-1. The array data. If not forwarded by a variable function call, the parser will return an error
-1. A function representing the body of the function - Inside the body you can reference the iterator variables
+1. The map data. This must be an actual map (e.g. produced by `dict` or forwarded by a variable function call); otherwise the parser returns an error
+1. A function representing the body of the loop - inside the body you can reference the iterator variables
 
 ### The `list` function
 The `list` function takes a variadic list of arguments and converts it into an array variable that can be forwarded to 
@@ -142,9 +144,12 @@ variable to the result. It looks like this:
 ```
 The arguments are like this:
 
-1. A boolean expression
-1. A function that will be called if the previous argument is set to true
-1. A function that will be called if the previous argument is set to false
+1. A boolean expression. Write it as a normal expression (e.g. `{{ == a b }}`) so the parser evaluates it while cutting the arguments — a deferred `{{ func ... }}` body is *not* evaluated as a condition and almost always reads as true
+1. The branch used when the expression is true
+1. The branch used when the expression is false. This argument is optional — if it is omitted and the expression is false, the `if` returns an empty string
+
+Each branch may be either a deferred `{{ func ... }}` body (only the selected branch is ever rendered) or a plain,
+already-evaluated value such as a bare `{{ some_var }}`.
 
 ### The `switch` function
 Additionally, the `switch` function can be used as a switch statement in high-level languages like JavaScript.
@@ -163,8 +168,8 @@ The arguments are like this:
 1. The last argument is the fallback function.
 
 > [!NOTE]
-> If the switch function is called with such arguments that the last argument is a function that is also used to
-match a value, the fallback function is set to the default fallback function, which returns an empty string.
+> The fallback function is optional. It is only present when the final argument is a lone function that does not pair
+with a preceding value. If no case matches and no fallback function was supplied, the `switch` returns an empty string.
 
 ### The `cond` function
 Finally, the `cond` function can be used as a replacement for the `if` statement in modern programming languages.
@@ -181,7 +186,8 @@ expression and each even index corresponds to a function. The only exception to 
 which should always be a function. It will be called if all other conditions fail.
 
 > [!NOTE]
-> If the fallback function is not set, the default fallback function will be called. It returns an empty string.
+> The fallback function is optional. If no condition is true and no fallback function was supplied, the `cond` returns
+an empty string.
 
 ## Important notes
 The following special functions differ in parsing behaviour:

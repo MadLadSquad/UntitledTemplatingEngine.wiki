@@ -14,16 +14,17 @@ generator.loadFromFile("test.tmpl");
 The `loadFromFile` and `loadFromString` functions both have the same signature. They receive a string which will be 
 the file location or the buffer to be used.
 
-Both of these functions return an `InitialisationResult` struct, which looks like this:
+Both of these functions return an `InitialisationResult` enum, which looks like this:
 ```cpp
 enum InitialisationResult
 {
     UTTE_INITIALISATION_RESULT_SUCCESS = 0,
-    UTTE_INITIALISATION_RESULT_INVALID_UTF8 = 1,
-    UTTE_INITIALISATION_RESULT_INVALID_FILE = 2,
+    UTTE_INITIALISATION_RESULT_INVALID_FILE = 1,
 };
 ```
-It is used to check if there were any errors when trying to initialise the generator.
+It is used to check if there were any errors when trying to initialise the generator. Initialisation does not
+validate or transform the input in any way — whatever bytes are handed in, or successfully read from the file, become
+the generator's internal string verbatim.
 
 ## Parsing a document
 Once a document is loaded, you can parse it with the `parse` member function. It returns a struct of type `ParseResult`, 
@@ -31,13 +32,14 @@ which looks like this:
 ```cpp
 struct ParseResult
 {
-    ParseResultStatus status;
-    const std::string* result;
+    ParseResultStatus status = UTTE_PARSE_STATUS_SUCCESS;
+    const utte_string* result = nullptr;
 
     Variable _internalBuffer;
 };
 ```
-The resulting string is the `result` member, which is a pointer to an `std::string`.
+The resulting string is the `result` member, which is a pointer to a `utte_string` (an `std::string` by default; see the
+[installation guide](https://github.com/MadLadSquad/UntitledTemplatingEngine/wiki/Installation-guide) for how to override it).
 
 The `status` member is of type `ParseResultStatus`, which looks like this:
 ```cpp
@@ -63,7 +65,7 @@ The `Variable` struct looks like this:
 ```cpp
 struct Variable
 {
-    std::string value;
+    utte_string value{};
     VariableTypeHint type = UTTE_VARIABLE_TYPE_HINT_NORMAL;
     ParseResultStatus status = UTTE_PARSE_STATUS_SUCCESS;
 
@@ -101,13 +103,16 @@ The `Function` struct looks like this:
 ```cpp
 struct Function
 {
-    std::string name;
+    utte_string name;
     std::function<Func> function = [](std::vector<Variable>&, UTTE::Generator*) -> Variable{ return {}; };
+
+    Generator* _internalOwner = nullptr;
 };
 ```
-The `name` member is the name of the function, while the `function` member is the actual function pointer to be called. 
+The `name` member is the name of the function, while the `function` member is the actual callable to be invoked. 
 It is of type `std::function<Func>`, where `Func` is a type definition of 
-`Variable(std::vector<Variable>&, UTTE::Generator*)`.
+`Variable(std::vector<Variable>&, UTTE::Generator*)`. The `_internalOwner` member is set by the generator when the
+function is pushed and is used internally to rename entries; do not use it.
 
 > [!TIP]
 > If you want to change the value of a variable from a custom function, use the `UTTE_VARIABLE_SET_NEW_VAL` macro like this:
@@ -131,14 +136,28 @@ Generally, it's preferable to keep references to the values returned by `pushVar
 but sometimes it's not possible. The `setVariable` and `setFunction` members of `Generator` can be used to update a 
 function or variable from a name.
 
-They both return void and their first argument is the name of the function or variable as a string. 
-The second argument is a `const Variable&` or a `const std::function<Func>&`, for `setVariable` and `setFunction` 
-respectively.
+They both return a `bool` — `true` if a function with the given name was found and updated, `false` otherwise. Their
+first argument is the name of the function or variable as a `const char*`. The second argument is a `const Variable&` or
+a `const std::function<Func>&`, for `setVariable` and `setFunction` respectively.
+
+## Renaming a function
+To rename an already-registered function, call `renameFunction`. It takes a `Function&` (which must be an element of
+this generator's own registry, such as a reference returned by `pushVariable`/`pushFunction`) and the new name as a
+`const utte_string&`. Because the name is the registry's hash key, the entry is rehashed in place, so existing
+references and handles to it stay valid.
+
+It returns `false` if the given function is not an element of this generator's registry or if the new name is already
+taken, and `true` on success.
 
 ## Creating arrays and maps
 To push array and map variables to the generator, use the `makeArray` and `makeMap` static member functions of the
-`Generator` class. They take a `const std::vector<std::string>&` and `const std::map<std::string, std::string>&`
+`Generator` class. They take a `const std::vector<utte_string>&` and `const utte_map<utte_string, utte_string>&`
 respectively, and both return a `Variable` struct that can be used directly with `pushVariable`.
+
+> [!WARNING]
+> `makeArray`/`makeMap` encode the *address* of the collection you pass into the returned `Variable`; they do not copy
+> it. The collection must therefore outlive the generator that consumes it. To let the generator own the storage for
+> you, use `requestArrayWithGC`/`requestMapWithGC` (see below).
 
 ## Returning arrays and maps from custom functions
 When in a custom function, it may be convenient to return an array or map. This, however, requires you to store the
@@ -153,7 +172,9 @@ Some special functions may need more control over what functions are part of the
 tighter security, this may even mean removing components of the standard library. To get full access to the functions
 registry, call `UTTE::Generator::getFunctionsRegistry`.
 
-It returns a reference to an array of `UTTE::Function`.
+It returns a reference to the `FunctionRegistry`, which is an `std::unordered_set<UTTE::Function>` hashed and compared
+by the function's name. It is node-based on purpose, so references and handles to registered functions stay valid
+across later insertions.
 
 # C API
 The C API has a lot of overlap with the C++ one; therefore, make sure to read through the entire
@@ -165,9 +186,9 @@ replaced by a `_`, making the C++ function `UTTE::Generator::loadFromFile` into 
 `UTTE_CGenerator_loadFromFile`.
 
 ## Creating the generator
-In the C API, the generator is created by calling the `UTTE_CGenerator_Allocate` function. 
+In the C API, the generator is created by calling the `UTTE_CGenerator_allocate` function. 
 It returns a pointer of type `UTTE_CGenerator`. Since C generators are allocated on the heap, 
-this handle needs to be freed using the `UTTE_CGenerator_Free` function.
+this handle needs to be freed using the `UTTE_CGenerator_free` function.
 
 All functions that are related to the generator take a `UTTE_CGenerator*` as their first argument.
 
@@ -185,8 +206,9 @@ The only significant difference is the replacement of `utte_string` with `const 
 
 ## Pushing variables and functions
 ### Variables
-To push a variable, call `UTTE_CGenerator_pushVariable`. It takes a pointer to the generator, as well as a pointer 
-to a `UTTE_CVariable` struct and a name as a `const char*`.
+To push a variable, call `UTTE_CGenerator_pushVariable`. It takes a pointer to the generator, a `UTTE_CVariable` struct
+by value, and a name as a `const char*`. If `name` is `NULL`, nothing is registered and the function returns `NULL`
+(the value is still freed if `bDeallocate` is set).
 
 The `UTTE_CVariable` struct is the alternative of the C++ `UTTE::Variable` struct, and looks like this:
 ```cpp
@@ -210,7 +232,7 @@ calling the following functions:
 The `pushVariable` function returns a `UTTE_CFunctionHandle*`, which is a handle to a `UTTE::Function` in the functions
 registry. The following functions take it:
 
-1. `UTTE_CGenerator_modify` - Given a Function handle and a `UTTE_CFunction` struct as arguments, will change the underlying function to the data of the `UTTE_CFunction` argument. If the `name` field of the `UTTE_CFunction` struct is set to an empty string, the name of the function will not be changed
+1. `UTTE_CGenerator_modify` - Given a Function handle and a `UTTE_CFunction` struct as arguments, will change the underlying function to the data of the `UTTE_CFunction` argument. If the `name` field of the `UTTE_CFunction` struct is set to an empty string or `NULL`, the name of the function will not be changed
 1. `UTTE_CGenerator_getName` - Given a Function handle, returns the name of the function
 
 The `UTTE_CFunction` struct is the C alternative of the `UTTE::Function` struct and looks like this:
@@ -231,8 +253,9 @@ The `function` field is of type `UTTE_CFunctionCallback`, which has the followin
 `UTTE_CVariable(*)(UTTE_CVariable*, size_t size, UTTE_CGenerator*)`.
 
 ### Functions
-Functions are pushed using the `UTTE_CGenerator_pushFunction` function. The second argument needs to be a pointer to a 
-`UTTE_CFunction` struct. It returns a `UTTE_CFunctionHandle*`, like `pushVariable`.
+Functions are pushed using the `UTTE_CGenerator_pushFunction` function. The second argument is a `UTTE_CFunction`
+struct passed by value. It returns a `UTTE_CFunctionHandle*`, like `pushVariable`. If the struct's `name` is `NULL`,
+nothing is registered and the function returns `NULL`.
 
 ## Setting variables and functions
 The `UTTE_CGenerator_setVariable` and `UTTE_CGenerator_setFunction` functions allow the user to iterate the internal 
@@ -268,3 +291,19 @@ struct UTTE_CPair
 It returns a `UTTE_CVariable` struct with a heap-allocated `value`. The `bDeallocate` member is set to `true`, 
 so passing it to `UTTE_CGenerator_pushVariable` will free the memory automatically. Alternatively, use 
 `UTTE_CGenerator_tryFreeCVariable` to free it manually.
+
+## Encoding and decoding pointers
+Arrays and maps are stored inside a `Variable` by encoding the collection's address into the value string as raw bytes.
+If you write custom functions that need to round-trip a pointer (or a plain integer) through a value yourself, use
+`UTTE_CGenerator_encodePointer` and `UTTE_CoreFuncs_decodePointer`. Both take/return an `intptr_t`, so you can cast a
+pointer in and back out.
+
+`UTTE_CGenerator_encodePointer` returns a heap-allocated `char*` — free it yourself, or hand it to a `UTTE_CVariable`
+with `bDeallocate` set to `true`. `UTTE_CoreFuncs_decodePointer` returns `0` on a `NULL` or wrongly-sized value.
+
+> [!WARNING]
+> Encoded array/map values are binary, not C strings — they hold exactly `sizeof(intptr_t)` bytes and may contain
+> embedded `\0`. Never call `strlen`/`strdup` on such a value; copy it by length.
+
+The C++ API exposes the same pair as the static `UTTE::Generator::encodePointer` (returning a `utte_string`) and
+`UTTE::Generator::decodePointer` member functions.

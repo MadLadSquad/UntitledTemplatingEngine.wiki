@@ -9,8 +9,10 @@ and the `UTTE_CUSTOM_STRING_INCLUDE` macro to be equal to the include path in qu
 #define UTTE_CUSTOM_STRING my_string
 #define UTTE_CUSTOM_STRING_INCLUDE "my_string.h"
 ```
-Make sure that your string class is fully compatible with standard C++ I/O streams, and that it can be initialised with
-an `std::string` (usage of `std::string` in the library is rare but is needed in some places).
+Make sure that your string class behaves like `std::string` — the library relies on the usual members and operators
+(`data()`, `size()`, `length()`, `resize()`, `substr()`, `replace()`, `find()`, `assign()`, `c_str()`, `empty()`,
+`operator[]`, concatenation with `+` and comparison with `==`), and it must be constructible from both a `const char*`
+and an `std::string` (direct usage of `std::string` in the library is rare but is needed in some places).
 
 ### Custom map type
 You can also provide a custom map type by defining the `UTTE_CUSTOM_MAP` macro to be equal to the given type,
